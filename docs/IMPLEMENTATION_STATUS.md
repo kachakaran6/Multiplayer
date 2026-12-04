@@ -10,8 +10,8 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | P3 Rooms/code/QR | Done | [P3_ROOMS_CODE_QR.md](reports/P3_ROOMS_CODE_QR.md), API + race + E2E + 14/14 Flutter tests | Physical 2-device QA requires hardware |
 | P4 Realtime Tic Tac Toe | Done | [P4_REALTIME_TIC_TAC_TOE.md](reports/P4_REALTIME_TIC_TAC_TOE.md), 5 API unit suites + 4 E2E suites (Socket.IO), 15/15 Flutter tests | Physical 2-device QA requires hardware |
 | P5 Results/reconnect polish | Done | [P5_RESULTS_LIFECYCLE_POLISH.md](reports/P5_RESULTS_LIFECYCLE_POLISH.md), 17/17 Flutter tests | Physical 2-device QA requires hardware |
-| P6 Profile/stats/history | In progress | | |
-| P7 Rankings | Not started | | |
+| P6 Profile/stats/history | Done | [P6_PROFILE_STATS_HISTORY.md](reports/P6_PROFILE_STATS_HISTORY.md), 20/20 API unit + 7/7 E2E, 19/19 Flutter tests | None |
+| P7 Rankings | In progress | | |
 | P8 Release/deployment | Not started | | |
 
 ## Current known issues

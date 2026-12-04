@@ -19,7 +19,6 @@ export class InMemoryPrismaService {
   rooms: RecordMap = {};
   matches: RecordMap = {};
   moves: RecordMap = {};
-  playerGameStats: RecordMap = {};
   ratingEvents: RecordMap = {};
 
   async isHealthy(): Promise<boolean> {
@@ -415,6 +414,83 @@ export class InMemoryPrismaService {
       const id = String(data.id ?? randomUUID());
       const row = { id, createdAt: new Date(), ...data };
       this.moves[id] = row;
+      return row;
+    },
+  };
+
+  playerGameStats = {
+    findUnique: async ({
+      where,
+    }: {
+      where: { userId_gameKey?: { userId: string; gameKey: string }; id?: string };
+    }) => {
+      if (where.id) return this.playerGameStatsMap[where.id] ?? null;
+      if (where.userId_gameKey) {
+        const { userId, gameKey } = where.userId_gameKey;
+        return (
+          Object.values(this.playerGameStatsMap).find(
+            (s) => s.userId === userId && s.gameKey === gameKey,
+          ) ?? null
+        );
+      }
+      return null;
+    },
+    findMany: async ({
+      where,
+      orderBy,
+      include,
+      skip,
+      take,
+    }: {
+      where?: Record<string, unknown>;
+      orderBy?: Record<string, 'asc' | 'desc'> | Record<string, 'asc' | 'desc'>[];
+      include?: { user?: boolean };
+      skip?: number;
+      take?: number;
+    }) => {
+      const filtered = Object.values(this.playerGameStatsMap).filter((s) =>
+        this.matchesWhere(s, where),
+      );
+      const sorted = this.sortRows(filtered, orderBy);
+      const sliced = sorted.slice(skip ?? 0, take !== undefined ? (skip ?? 0) + take : undefined);
+      if (include?.user) {
+        return sliced.map((row) => ({ ...row, user: this.users[String(row.userId)] ?? null }));
+      }
+      return sliced;
+    },
+    count: async ({ where }: { where?: Record<string, unknown> }) => {
+      return Object.values(this.playerGameStatsMap).filter((s) => this.matchesWhere(s, where))
+        .length;
+    },
+    create: async ({ data }: { data: Record<string, unknown> }) => {
+      const id = String(data.id ?? randomUUID());
+      const row = { id, updatedAt: new Date(), ...data };
+      this.playerGameStatsMap[id] = row;
+      return row;
+    },
+    update: async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+      const existing = this.playerGameStatsMap[where.id];
+      if (!existing) throw new Error('Stats not found');
+      const next = this.applyData({ ...existing, updatedAt: new Date() }, data);
+      this.playerGameStatsMap[where.id] = next;
+      return next;
+    },
+  };
+
+  private get playerGameStatsMap() {
+    return this.playerGameStatsStore;
+  }
+
+  private playerGameStatsStore: RecordMap = {};
+
+  ratingEvent = {
+    findMany: async ({ where }: { where?: Record<string, unknown> }) => {
+      return Object.values(this.ratingEvents).filter((r) => this.matchesWhere(r, where));
+    },
+    create: async ({ data }: { data: Record<string, unknown> }) => {
+      const id = String(data.id ?? randomUUID());
+      const row = { id, createdAt: new Date(), ...data };
+      this.ratingEvents[id] = row;
       return row;
     },
   };

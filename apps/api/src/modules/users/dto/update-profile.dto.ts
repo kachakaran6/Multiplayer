@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class UpdateProfileDto {
@@ -15,4 +15,11 @@ export class UpdateProfileDto {
   @MinLength(2)
   @MaxLength(32)
   avatarKey?: string;
+}
+
+export class ClaimGuestDto {
+  @ApiProperty({ description: 'Signed guest access token previously held by this device' })
+  @IsString()
+  @MinLength(16)
+  guestAccessToken!: string;
 }
