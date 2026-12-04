@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/theme/paper_material.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/profile_stats_models.dart';
@@ -18,170 +19,193 @@ class ProfileScreen extends ConsumerWidget {
     final identity = auth.identity;
     final statsState = ref.watch(profileStatsControllerProvider);
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        if (identity.isRegistered) {
-          await ref.read(profileStatsControllerProvider.notifier).loadInitial();
-        }
-      },
-      child: ListView(
-        padding: EdgeInsets.all(t.space4),
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'Profile',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.displayStyle,
-                ),
-              ),
-              AppIconButton(
-                icon: Icons.tune_rounded,
-                tooltip: 'Settings',
-                onPressed: () => context.push(AppRoutes.settings),
-              ),
-            ],
-          ),
-          SizedBox(height: t.space4),
-          AppSurface(
-            variant: AppSurfaceVariant.hero,
-            child: Column(
+    return PaperGrainOverlay(
+      child: RefreshIndicator(
+        onRefresh: () async {
+          if (identity.isRegistered) {
+            await ref
+                .read(profileStatsControllerProvider.notifier)
+                .loadInitial();
+          }
+        },
+        child: ListView(
+          padding: EdgeInsets.all(t.space4),
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PlayerIdentityRow(
-                  displayName: identity.displayName,
-                  subtitle: identity.isRegistered
-                      ? (identity.email ?? 'Verified account')
-                      : 'Playing locally without an account',
-                  badgeText: identity.isRegistered ? 'Verified' : 'Guest',
-                  isGuest: identity.isGuest,
-                  trailing: AppIconButton(
-                    icon: Icons.edit_outlined,
-                    tooltip: 'Edit display name',
-                    onPressed: () =>
-                        _showEditNameSheet(context, ref, identity.displayName),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'PLAYER DOSSIER',
+                        style: t.captionStyle.copyWith(
+                          color: t.accent,
+                          letterSpacing: 1.4,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Profile',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.displayStyle,
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(height: t.space4),
-                if (identity.isGuest) ...[
-                  Text(
-                    'Keep your stats and match history across devices with passwordless email sign-in.',
-                    style: t.bodyStyle.copyWith(color: t.textSecondary),
+                AppIconButton(
+                  icon: Icons.tune_rounded,
+                  tooltip: 'Settings',
+                  onPressed: () => context.push(AppRoutes.settings),
+                ),
+              ],
+            ),
+            SizedBox(height: t.space4),
+            AppSurface(
+              variant: AppSurfaceVariant.hero,
+              padding: EdgeInsets.all(t.space4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PlayerIdentityRow(
+                    displayName: identity.displayName,
+                    subtitle: identity.isRegistered
+                        ? (identity.email ?? 'Verified account')
+                        : 'Playing locally without an account',
+                    badgeText: identity.isRegistered ? 'Verified' : 'Guest',
+                    isGuest: identity.isGuest,
+                    trailing: AppIconButton(
+                      icon: Icons.edit_outlined,
+                      tooltip: 'Edit display name',
+                      onPressed: () => _showEditNameSheet(
+                        context,
+                        ref,
+                        identity.displayName,
+                      ),
+                    ),
                   ),
                   SizedBox(height: t.space4),
-                  AppButton(
-                    label: 'Create free account',
-                    expanded: true,
-                    onPressed: () => context.push(AppRoutes.signIn),
-                  ),
-                ] else ...[
-                  AppButton(
-                    label: 'Sign out',
-                    variant: AppButtonVariant.secondary,
-                    expanded: true,
-                    isLoading: auth.isLoading,
-                    onPressed: () async {
-                      final confirm = await showAppDialog<bool>(
-                        context: context,
-                        title: 'Sign out?',
-                        message:
-                            'You can keep playing as a guest and sign back in anytime with your email.',
-                        confirmLabel: 'Sign out',
-                        cancelLabel: 'Cancel',
-                      );
-                      if (confirm == true) {
-                        await ref
-                            .read(authControllerProvider.notifier)
-                            .logout();
-                      }
-                    },
-                  ),
+                  if (identity.isGuest) ...[
+                    Text(
+                      'Keep your stats and match history across devices with passwordless email sign-in.',
+                      style: t.bodyStyle.copyWith(color: t.textSecondary),
+                    ),
+                    SizedBox(height: t.space4),
+                    AppButton(
+                      label: 'Create free account',
+                      expanded: true,
+                      onPressed: () => context.push(AppRoutes.signIn),
+                    ),
+                  ] else ...[
+                    AppButton(
+                      label: 'Sign out',
+                      variant: AppButtonVariant.outline,
+                      expanded: true,
+                      isLoading: auth.isLoading,
+                      onPressed: () async {
+                        final confirm = await showAppDialog<bool>(
+                          context: context,
+                          title: 'Sign out?',
+                          message:
+                              'You can keep playing as a guest and sign back in anytime with your email.',
+                          confirmLabel: 'Sign out',
+                          cancelLabel: 'Cancel',
+                        );
+                        if (confirm == true) {
+                          await ref
+                              .read(authControllerProvider.notifier)
+                              .logout();
+                        }
+                      },
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          if (identity.isRegistered) ...[
-            SizedBox(height: t.space5),
-            Text('Tic Tac Toe stats', style: t.titleStyle),
+            if (identity.isRegistered) ...[
+              const EditorialRule(label: 'Statistics'),
+              Text('Tic Tac Toe stats', style: t.titleStyle),
+              SizedBox(height: t.space3),
+              if (statsState.isLoading && statsState.stats == null)
+                Row(
+                  children: [
+                    const Expanded(child: AppSkeleton(height: 76)),
+                    SizedBox(width: t.space2),
+                    const Expanded(child: AppSkeleton(height: 76)),
+                    SizedBox(width: t.space2),
+                    const Expanded(child: AppSkeleton(height: 76)),
+                  ],
+                )
+              else if (statsState.errorMessage != null &&
+                  statsState.stats == null)
+                AppStatePanel(
+                  kind: AppFeedbackKind.error,
+                  title: 'Could not load stats',
+                  message: statsState.errorMessage!,
+                  actionLabel: 'Retry',
+                  onAction: () => ref
+                      .read(profileStatsControllerProvider.notifier)
+                      .loadInitial(),
+                )
+              else if (statsState.stats != null)
+                _StatsGrid(stats: statsState.stats!),
+            ],
+            const EditorialRule(label: 'Record'),
+            Text('Match history', style: t.titleStyle),
             SizedBox(height: t.space3),
-            if (statsState.isLoading && statsState.stats == null)
-              Row(
+            if (identity.isGuest)
+              const AppStatePanel(
+                kind: AppFeedbackKind.empty,
+                title: 'Guest match history is temporary',
+                message:
+                    'Sign in with email OTP to keep your match history across sessions.',
+              )
+            else if (statsState.isLoading && statsState.history.isEmpty)
+              const Column(
                 children: [
-                  const Expanded(child: AppSkeleton(height: 76)),
-                  SizedBox(width: t.space2),
-                  const Expanded(child: AppSkeleton(height: 76)),
-                  SizedBox(width: t.space2),
-                  const Expanded(child: AppSkeleton(height: 76)),
+                  AppSkeleton(height: 58),
+                  SizedBox(height: 8),
+                  AppSkeleton(height: 58),
                 ],
               )
-            else if (statsState.errorMessage != null &&
-                statsState.stats == null)
-              AppStatePanel(
-                kind: AppFeedbackKind.error,
-                title: 'Could not load stats',
-                message: statsState.errorMessage!,
-                actionLabel: 'Retry',
-                onAction: () => ref
-                    .read(profileStatsControllerProvider.notifier)
-                    .loadInitial(),
+            else if (statsState.history.isEmpty)
+              const AppStatePanel(
+                kind: AppFeedbackKind.empty,
+                title: 'No matches yet',
+                message: 'Your matches will appear here after you play.',
               )
-            else if (statsState.stats != null)
-              _StatsGrid(stats: statsState.stats!),
-          ],
-          SizedBox(height: t.space5),
-          Text('Match history', style: t.titleStyle),
-          SizedBox(height: t.space2),
-          if (identity.isGuest)
-            const AppStatePanel(
-              kind: AppFeedbackKind.empty,
-              title: 'Guest match history is temporary',
-              message:
-                  'Sign in with email OTP to keep your match history across sessions.',
-            )
-          else if (statsState.isLoading && statsState.history.isEmpty)
-            const Column(
-              children: [
-                AppSkeleton(height: 58),
-                SizedBox(height: 8),
-                AppSkeleton(height: 58),
-              ],
-            )
-          else if (statsState.history.isEmpty)
-            const AppStatePanel(
-              kind: AppFeedbackKind.empty,
-              title: 'No matches yet',
-              message: 'Your matches will appear here after you play.',
-            )
-          else ...[
-            ...statsState.history.map(
-              (item) => Padding(
-                padding: EdgeInsets.only(bottom: t.space2),
-                child: MatchHistoryRow(
-                  opponentName: item.opponentName,
-                  outcomeLabel: item.outcomeLabel,
-                  playedAtLabel:
-                      '${item.isRanked ? "Ranked" : "Casual"} • ${_formatRelative(item.playedAt)}',
-                  isWin: item.isWin,
-                  isDraw: item.isDraw,
+            else ...[
+              ...statsState.history.map(
+                (item) => Padding(
+                  padding: EdgeInsets.only(bottom: t.space2),
+                  child: MatchHistoryRow(
+                    opponentName: item.opponentName,
+                    outcomeLabel: item.outcomeLabel,
+                    playedAtLabel:
+                        '${item.isRanked ? "Ranked" : "Casual"} • ${_formatRelative(item.playedAt)}',
+                    isWin: item.isWin,
+                    isDraw: item.isDraw,
+                  ),
                 ),
               ),
-            ),
-            if (statsState.hasMore) ...[
-              SizedBox(height: t.space2),
-              AppButton(
-                label: 'Load more matches',
-                variant: AppButtonVariant.secondary,
-                isLoading: statsState.isLoadingMore,
-                onPressed: () => ref
-                    .read(profileStatsControllerProvider.notifier)
-                    .loadMore(),
-              ),
+              if (statsState.hasMore) ...[
+                SizedBox(height: t.space2),
+                AppButton(
+                  label: 'Load more matches',
+                  variant: AppButtonVariant.outline,
+                  isLoading: statsState.isLoadingMore,
+                  onPressed: () => ref
+                      .read(profileStatsControllerProvider.notifier)
+                      .loadMore(),
+                ),
+              ],
             ],
+            SizedBox(height: t.space5),
           ],
-        ],
+        ),
       ),
     );
   }

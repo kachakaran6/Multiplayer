@@ -120,12 +120,14 @@ class _AppShell extends StatelessWidget {
       body: SafeArea(child: navigationShell),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: t.surface,
-          border: Border(top: BorderSide(color: t.divider, width: 1)),
+          color: t.paperSurface,
+          border: Border(
+            top: BorderSide(color: t.border, width: t.borderWidth),
+          ),
         ),
         child: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
-          backgroundColor: t.surface,
+          backgroundColor: t.paperSurface,
           indicatorColor: t.accent.withValues(alpha: 0.14),
           elevation: 0,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
