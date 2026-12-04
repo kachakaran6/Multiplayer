@@ -4,8 +4,8 @@ Update this file after each phase. Do not pre-mark phases as complete.
 
 | Phase | Status | Evidence | Blockers |
 |---|---|---|---|
-| P0 Repository audit | Not started | | |
-| P1 Foundation/design system | Not started | | |
+| P0 Repository audit | Done | [P0_REPO_AUDIT.md](reports/P0_REPO_AUDIT.md), [ADR.md](ADR.md) | None |
+| P1 Foundation/design system | In progress | | |
 | P2 Guest/auth/OTP | Not started | | |
 | P3 Rooms/code/QR | Not started | | |
 | P4 Realtime Tic Tac Toe | Not started | | |
@@ -15,7 +15,14 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | P8 Release/deployment | Not started | | |
 
 ## Current known issues
-- None recorded yet.
+- `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.
+- Docker daemon is currently stopped locally; PostgreSQL 18 Windows service is installed/running, port configuration to be checked before DB tests.
+- No physical Android devices or emulators attached locally; Android APK builds and headless Flutter widget/golden tests will be used, with physical-device QA noted accurately.
 
 ## Decisions / ADR index
-Add dated decisions here with rationale and alternatives considered.
+- [2026-12-04] [ADR-001](ADR.md#adr-001-repository-layout-monorepo-with-clean-app-boundaries): Monorepo layout (`apps/mobile`, `apps/api`, `packages/contracts`, `infra/`).
+- [2026-12-04] [ADR-002](ADR.md#adr-002-mobile-stack--package-selection): Flutter stack (`flutter_riverpod`, `go_router`, `dio`, `socket_io_client`, `flutter_secure_storage`, `shared_preferences`).
+- [2026-12-04] [ADR-003](ADR.md#adr-003-backend-stack-orm--security): NestJS + Prisma + PostgreSQL + Socket.IO + pure domain game engine.
+- [2026-12-04] [ADR-004](ADR.md#adr-004-centralized-brand-configuration): Centralized `AppConfig.appName` (`Playroom` default).
+- [2026-12-04] [ADR-005](ADR.md#adr-005-v1-ranking--rating-system): Elo rating (Initial=1000, K=32, Floor=100, tie-breakers).
+- [2026-12-04] [ADR-006](ADR.md#adr-006-theme--design-token-architecture): `AppThemeTokens` `ThemeExtension` (3 themes × light/dark/system).
