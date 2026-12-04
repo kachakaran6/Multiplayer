@@ -467,10 +467,8 @@ class _AppIconButtonState extends State<AppIconButton> {
                 child: AnimatedContainer(
                   duration: reducedMotion ? Duration.zero : t.fastDuration,
                   curve: t.standardCurve,
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
+                  width: 48,
+                  height: 48,
                   transform: Matrix4.translationValues(0, translateY, 0),
                   decoration: BoxDecoration(
                     color: bg,
