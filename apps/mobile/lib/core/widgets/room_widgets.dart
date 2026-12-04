@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../theme/app_theme_tokens.dart';
 import 'app_button.dart';
 import 'app_surface.dart';
@@ -348,18 +349,18 @@ class QrPanel extends StatelessWidget {
             ),
             child:
                 qrWidget ??
-                const SizedBox(
-                  width: 148,
-                  height: 148,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.qr_code_2_rounded,
-                        size: 96,
-                        color: Color(0xFF141619),
-                      ),
-                    ],
+                QrImageView(
+                  data: inviteUri,
+                  version: QrVersions.auto,
+                  size: 148,
+                  backgroundColor: Colors.white,
+                  eyeStyle: const QrEyeStyle(
+                    eyeShape: QrEyeShape.square,
+                    color: Color(0xFF141413),
+                  ),
+                  dataModuleStyle: const QrDataModuleStyle(
+                    dataModuleShape: QrDataModuleShape.square,
+                    color: Color(0xFF141413),
                   ),
                 ),
           ),

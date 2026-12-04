@@ -124,8 +124,9 @@ class _AppButtonState extends State<AppButton> {
             : (widget.isLoading
                   ? gameBase.withValues(alpha: 0.88)
                   : t.recessedSurface);
+        final bool darkFace = gameBase.computeLuminance() < 0.18;
         fg = _enabled || widget.isLoading
-            ? (t.brightness == Brightness.dark ? t.textPrimary : Colors.white)
+            ? (darkFace ? Colors.white : const Color(0xFF141413))
             : t.textDisabled;
         edgeColor = _enabled
             ? Color.lerp(gameBase, Colors.black, 0.26)!
@@ -134,7 +135,7 @@ class _AppButtonState extends State<AppButton> {
             ? Color.lerp(gameBase, Colors.black, 0.42)!
             : Colors.transparent;
         catchlight = _enabled
-            ? Colors.white.withValues(alpha: 0.24)
+            ? Colors.white.withValues(alpha: darkFace ? 0.22 : 0.30)
             : Colors.transparent;
 
       case AppButtonVariant.secondary:

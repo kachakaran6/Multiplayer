@@ -12,7 +12,6 @@ import 'package:playroom/features/rooms/presentation/room_controller.dart';
 import 'package:playroom/features/tic_tac_toe/presentation/game_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'auth_test.dart';
 import 'leaderboard_test.dart';
 import 'profile_stats_test.dart';
 import 'rooms_test.dart';
@@ -22,11 +21,7 @@ void main() {
   testWidgets(
     'All primary routes render without overflow across 360x640, 390x844, and 430x932 at 1.3x scale with reduced motion',
     (tester) async {
-      const viewports = [
-        Size(360, 640),
-        Size(390, 844),
-        Size(430, 932),
-      ];
+      const viewports = [Size(360, 640), Size(390, 844), Size(430, 932)];
       const routes = [
         AppRoutes.home,
         AppRoutes.rankings,
