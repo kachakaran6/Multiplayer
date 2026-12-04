@@ -144,4 +144,54 @@ describe('AuthService (OTP + JWT rotation)', () => {
       authService.refreshSession({ refreshToken: verified.refreshToken }),
     ).rejects.toThrow(UnauthorizedException);
   });
+
+  it('accepts static test OTP 123456 only when ENABLE_TEST_OTP=true in non-production', async () => {
+    const prevEnv = process.env.NODE_ENV;
+    const prevFlag = process.env.ENABLE_TEST_OTP;
+    try {
+      process.env.NODE_ENV = 'staging';
+      process.env.ENABLE_TEST_OTP = 'true';
+
+      await authService.requestOtp({ email: 'qa@example.com' });
+      const verified = await authService.verifyOtp({
+        email: 'qa@example.com',
+        code: '123456',
+      });
+      expect(verified.user.email).toBe('qa@example.com');
+      expect(verified.accessToken).toBeTruthy();
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+      if (prevFlag === undefined) {
+        delete process.env.ENABLE_TEST_OTP;
+      } else {
+        process.env.ENABLE_TEST_OTP = prevFlag;
+      }
+    }
+  });
+
+  it('strictly rejects static test OTP 123456 when NODE_ENV=production even if ENABLE_TEST_OTP=true', async () => {
+    const prevEnv = process.env.NODE_ENV;
+    const prevFlag = process.env.ENABLE_TEST_OTP;
+    try {
+      process.env.NODE_ENV = 'production';
+      process.env.ENABLE_TEST_OTP = 'true';
+
+      await authService.requestOtp({ email: 'prod-guard@example.com' });
+      if (lastSentOtp !== '123456') {
+        await expect(
+          authService.verifyOtp({
+            email: 'prod-guard@example.com',
+            code: '123456',
+          }),
+        ).rejects.toThrow(BadRequestException);
+      }
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+      if (prevFlag === undefined) {
+        delete process.env.ENABLE_TEST_OTP;
+      } else {
+        process.env.ENABLE_TEST_OTP = prevFlag;
+      }
+    }
+  });
 });

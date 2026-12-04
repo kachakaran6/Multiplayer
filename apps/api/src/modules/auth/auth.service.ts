@@ -153,7 +153,13 @@ export class AuthService {
       );
     }
 
-    const valid = verifyOtpHash(dto.code.trim(), challenge.codeHash, config.jwtAccessSecret);
+    const submittedCode = dto.code.trim();
+    const isTestOtpMatch =
+      config.nodeEnv !== 'production' &&
+      config.enableTestOtp &&
+      submittedCode === config.testOtpCode;
+    const valid =
+      isTestOtpMatch || verifyOtpHash(submittedCode, challenge.codeHash, config.jwtAccessSecret);
     if (!valid) {
       const updated = await this.prisma.otpChallenge.update({
         where: { id: challenge.id },

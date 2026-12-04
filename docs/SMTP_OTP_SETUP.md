@@ -65,3 +65,11 @@ Body must include:
 - Staging smoke test with real configured SMTP.
 - Verify resend cooldown and rate limits.
 - Verify logs contain no OTP or credentials.
+
+## Predictable Static Test OTP (`123456`) for Staging / QA
+For deterministic automated and internal QA testing in non-production environments:
+- Set `NODE_ENV=staging` (any value other than `production`) and `ENABLE_TEST_OTP=true`.
+- Requests still execute rate limiting, challenge creation, expiry (`OTP_TTL_SECONDS`), max attempts, and atomic consumption, and still attempt SMTP delivery if `SMTP_HOST` is set.
+- Verification accepts `123456` **only** when `NODE_ENV !== 'production'` and `ENABLE_TEST_OTP=true`.
+- **Production protection:** When `NODE_ENV=production`, `enableTestOtp` is forced `false` regardless of `ENABLE_TEST_OTP`, so `123456` is always rejected (verified by automated tests in `auth.service.spec.ts`).
+- To disable test OTP, unset `ENABLE_TEST_OTP` or set `ENABLE_TEST_OTP=false` (or run with `NODE_ENV=production`).

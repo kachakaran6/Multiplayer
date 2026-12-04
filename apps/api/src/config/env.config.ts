@@ -14,6 +14,8 @@ export interface AppEnvConfig {
   otpResendCooldownSeconds: number;
   otpMaxAttempts: number;
   otpMaxRequestsPerHour: number;
+  enableTestOtp: boolean;
+  testOtpCode: string;
   roomTtlSeconds: number;
   appDeepLinkBase: string;
   appCustomScheme: string;
@@ -27,6 +29,7 @@ export interface AppEnvConfig {
 }
 
 export function loadEnvConfig(): AppEnvConfig {
+  const nodeEnv = process.env.NODE_ENV?.trim() || 'development';
   const corsRaw = process.env.CORS_ORIGINS?.trim() ?? '';
   const corsOrigins = corsRaw
     ? corsRaw
@@ -37,7 +40,7 @@ export function loadEnvConfig(): AppEnvConfig {
 
   return {
     appName: process.env.APP_NAME?.trim() || 'Playroom',
-    nodeEnv: process.env.NODE_ENV?.trim() || 'development',
+    nodeEnv,
     port: parseInt(process.env.PORT || '3000', 10) || 3000,
     databaseUrl:
       process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/game_platform',
@@ -52,6 +55,9 @@ export function loadEnvConfig(): AppEnvConfig {
     otpResendCooldownSeconds: parseInt(process.env.OTP_RESEND_COOLDOWN_SECONDS || '60', 10) || 60,
     otpMaxAttempts: parseInt(process.env.OTP_MAX_ATTEMPTS || '5', 10) || 5,
     otpMaxRequestsPerHour: parseInt(process.env.OTP_MAX_REQUESTS_PER_HOUR || '5', 10) || 5,
+    // Static test OTP is strictly blocked in production even if ENABLE_TEST_OTP is set.
+    enableTestOtp: nodeEnv !== 'production' && process.env.ENABLE_TEST_OTP === 'true',
+    testOtpCode: '123456',
     roomTtlSeconds: parseInt(process.env.ROOM_TTL_SECONDS || '1800', 10) || 1800,
     appDeepLinkBase: process.env.APP_DEEP_LINK_BASE?.trim() || 'https://playroom.example.com/join',
     appCustomScheme: process.env.APP_CUSTOM_SCHEME?.trim() || 'playroom://join',
