@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
+import '../../../core/audio/feedback_service.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../results/presentation/match_result_panel.dart';
 import '../../rooms/presentation/room_controller.dart';
 import '../domain/game_models.dart';
 import 'game_controller.dart';
@@ -55,19 +56,20 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final t = AppThemeTokens.of(context);
     final game = ref.watch(gameControllerProvider);
     final myIdentity = ref.watch(authControllerProvider).identity;
-    final hapticsOn = ref.watch(themeSettingsProvider).hapticsEnabled;
+    final themeSettings = ref.watch(themeSettingsProvider);
 
     ref.listen<GameFlowState>(gameControllerProvider, (prev, next) {
       if (next.errorMessage != null &&
           next.errorMessage != prev?.errorMessage) {
-        if (hapticsOn) HapticFeedback.vibrate();
+        FeedbackService.rejectMove(haptics: themeSettings.hapticsEnabled);
         AppToast.show(context, message: next.errorMessage!, isError: true);
         ref.read(gameControllerProvider.notifier).clearError();
       }
-      if (prev?.match?.isCompleted != true &&
-          next.match?.isCompleted == true &&
-          hapticsOn) {
-        HapticFeedback.mediumImpact();
+      if (prev?.match?.isCompleted != true && next.match?.isCompleted == true) {
+        FeedbackService.matchComplete(
+          haptics: themeSettings.hapticsEnabled,
+          sound: themeSettings.soundEnabled,
+        );
       }
     });
 
@@ -115,7 +117,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   child: Padding(
                     padding: EdgeInsets.all(t.space4),
                     child: AppStatePanel(
-                      kind: AppFeedbackKind.error,
+                      kind: AppFeedbackKind.offline,
                       title: 'Could not load match',
                       message:
                           game.errorMessage ??
@@ -134,8 +136,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   game,
                   match,
                   myIdentity.id,
+                  myIdentity.isGuest,
                   myMark,
-                  hapticsOn,
+                  themeSettings.hapticsEnabled,
+                  themeSettings.soundEnabled,
                 ),
         ),
       ),
@@ -149,22 +153,62 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     GameFlowState game,
     TicTacToeMatch match,
     String myId,
+    bool isGuest,
     BoardMark myMark,
     bool hapticsOn,
+    bool soundOn,
   ) {
     final playerX = match.playerForSeat('X');
     final playerO = match.playerForSeat('O');
     final activePlayer = match.nextTurn == BoardMark.x ? playerX : playerO;
     final isMyTurn = !match.isCompleted && myMark == match.nextTurn;
 
-    final bool didIWin =
-        (match.outcome == MatchOutcome.xWin && myMark == BoardMark.x) ||
-        (match.outcome == MatchOutcome.oWin && myMark == BoardMark.o);
-    final bool isDraw = match.outcome == MatchOutcome.draw;
-
     return ListView(
       padding: EdgeInsets.all(t.space4),
       children: [
+        if (game.connectionStatus != ConnectionStatus.connected) ...[
+          AppSurface(
+            variant: AppSurfaceVariant.subtle,
+            borderColor: game.connectionStatus == ConnectionStatus.offline
+                ? t.danger
+                : t.warning,
+            padding: EdgeInsets.all(t.space3),
+            child: Row(
+              children: [
+                Icon(
+                  game.connectionStatus == ConnectionStatus.offline
+                      ? Icons.wifi_off_rounded
+                      : Icons.sync_rounded,
+                  color: game.connectionStatus == ConnectionStatus.offline
+                      ? t.danger
+                      : t.warning,
+                  size: 18,
+                ),
+                SizedBox(width: t.space2),
+                Expanded(
+                  child: Text(
+                    game.connectionStatus == ConnectionStatus.offline
+                        ? "Couldn't reconnect yet. Check your internet and try again."
+                        : 'Connection interrupted. Reconnecting…',
+                    style: t.captionStyle.copyWith(color: t.textPrimary),
+                  ),
+                ),
+                if (game.connectionStatus == ConnectionStatus.offline) ...[
+                  SizedBox(width: t.space2),
+                  AppButton(
+                    label: 'Retry',
+                    variant: AppButtonVariant.secondary,
+                    size: AppButtonSize.sm,
+                    onPressed: () => ref
+                        .read(gameControllerProvider.notifier)
+                        .enterRoom(widget.roomCode),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(height: t.space3),
+        ],
         if (game.opponentDisconnected && !match.isCompleted) ...[
           AppSurface(
             variant: AppSurfaceVariant.subtle,
@@ -212,17 +256,41 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         ),
         SizedBox(height: t.space3),
         if (match.isCompleted)
-          ResultBanner(
-            title: isDraw ? "It's a draw" : (didIWin ? 'You won' : 'You lost'),
-            subtitle: 'Completed in ${match.version} moves',
-            isWin: didIWin,
-            isDraw: isDraw,
+          MatchResultPanel(
+            match: match,
+            myMark: myMark,
+            isGuest: isGuest,
+            rematchRequestedByMe: game.rematchRequestedByMe,
+            rematchRequestedByOpponent: game.rematchRequestedByOpponent,
+            onRematch: () =>
+                ref.read(gameControllerProvider.notifier).requestRematch(),
+            onNewRoom: () async {
+              await ref.read(gameControllerProvider.notifier).leaveRoom();
+              final newRoom = await ref
+                  .read(roomControllerProvider.notifier)
+                  .createRoom();
+              if (newRoom != null && context.mounted) {
+                context.go('${AppRoutes.roomBase}/${newRoom.code}');
+              }
+            },
+            onHome: () async {
+              await ref.read(gameControllerProvider.notifier).leaveRoom();
+              if (context.mounted) context.go(AppRoutes.home);
+            },
+            onCreateAccount: () => context.push(AppRoutes.signIn),
+            onViewStats: () async {
+              await ref.read(gameControllerProvider.notifier).leaveRoom();
+              if (context.mounted) context.go(AppRoutes.profile);
+            },
           )
         else
-          TurnIndicator(
-            activeMark: match.nextTurn,
-            isMyTurn: isMyTurn,
-            activePlayerName: activePlayer?.displayName ?? 'Player',
+          Semantics(
+            liveRegion: true,
+            child: TurnIndicator(
+              activeMark: match.nextTurn,
+              isMyTurn: isMyTurn,
+              activePlayerName: activePlayer?.displayName ?? 'Player',
+            ),
           ),
         SizedBox(height: t.space4),
         Center(
@@ -234,61 +302,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               pendingIndex: game.pendingCellIndex,
               interactive: isMyTurn && game.pendingCellIndex == null,
               onCellTap: (index) {
-                if (hapticsOn) HapticFeedback.lightImpact();
+                FeedbackService.tapMove(haptics: hapticsOn, sound: soundOn);
                 ref.read(gameControllerProvider.notifier).tapCell(index);
               },
             ),
           ),
         ),
-        if (match.isCompleted) ...[
-          SizedBox(height: t.space4),
-          AppButton(
-            label: game.rematchRequestedByMe
-                ? 'Waiting for opponent…'
-                : (game.rematchRequestedByOpponent
-                      ? 'Accept rematch'
-                      : 'Play again'),
-            isLoading: game.rematchRequestedByMe,
-            expanded: true,
-            size: AppButtonSize.lg,
-            onPressed: game.rematchRequestedByMe
-                ? null
-                : () => ref
-                      .read(gameControllerProvider.notifier)
-                      .requestRematch(),
-          ),
-          SizedBox(height: t.space3),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'New room',
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () async {
-                    await ref.read(gameControllerProvider.notifier).leaveRoom();
-                    final newRoom = await ref
-                        .read(roomControllerProvider.notifier)
-                        .createRoom();
-                    if (newRoom != null && context.mounted) {
-                      context.go('${AppRoutes.roomBase}/${newRoom.code}');
-                    }
-                  },
-                ),
-              ),
-              SizedBox(width: t.space3),
-              Expanded(
-                child: AppButton(
-                  label: 'Home',
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () async {
-                    await ref.read(gameControllerProvider.notifier).leaveRoom();
-                    if (context.mounted) context.go(AppRoutes.home);
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
       ],
     );
   }
