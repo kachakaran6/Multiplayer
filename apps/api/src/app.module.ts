@@ -1,12 +1,19 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { SessionAuthGuard } from './common/auth/session-auth.guard';
 import { GlobalHttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RequestIdInterceptor } from './common/interceptors/request-id.interceptor';
 import { AppLoggerService } from './common/logger/app-logger.service';
 import { loadEnvConfig } from './config/env.config';
 import { DatabaseModule } from './database/database.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { GuestsModule } from './modules/guests/guests.module';
 import { HealthModule } from './modules/health/health.module';
+import { MailModule } from './modules/mail/mail.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -14,11 +21,30 @@ import { HealthModule } from './modules/health/health.module';
       isGlobal: true,
       load: [loadEnvConfig],
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
+    JwtModule.register({}),
     DatabaseModule,
+    MailModule,
     HealthModule,
+    GuestsModule,
+    AuthModule,
+    UsersModule,
   ],
   providers: [
     AppLoggerService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: SessionAuthGuard,
+    },
     {
       provide: APP_INTERCEPTOR,
       useClass: RequestIdInterceptor,

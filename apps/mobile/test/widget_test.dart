@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playroom/app/app.dart';
+import 'package:playroom/core/storage/secure_token_storage.dart';
 import 'package:playroom/core/theme/app_theme_models.dart';
 import 'package:playroom/core/theme/app_theme_tokens.dart';
 import 'package:playroom/core/theme/theme_controller.dart';
+import 'package:playroom/features/auth/presentation/auth_controller.dart';
 import 'package:playroom/features/settings/presentation/component_gallery_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'auth_test.dart';
 
 void main() {
   testWidgets(
@@ -23,7 +27,11 @@ void main() {
           await tester.pumpWidget(
             ProviderScope(
               key: ValueKey('${visualTheme.id}_${appearance.id}'),
-              overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+              overrides: [
+                sharedPreferencesProvider.overrideWithValue(prefs),
+                tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+                authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+              ],
               child: const PlayroomApp(),
             ),
           );
@@ -60,7 +68,11 @@ void main() {
 
         await tester.pumpWidget(
           ProviderScope(
-            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            overrides: [
+              sharedPreferencesProvider.overrideWithValue(prefs),
+              tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+              authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            ],
             child: MediaQuery(
               data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
               child: const PlayroomApp(),
@@ -86,7 +98,11 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+        ],
         child: const PlayroomApp(),
       ),
     );
@@ -113,7 +129,11 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          ],
           child: const PlayroomApp(),
         ),
       );

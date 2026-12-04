@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playroom/app/app.dart';
+import 'package:playroom/core/storage/secure_token_storage.dart';
 import 'package:playroom/core/theme/app_theme_models.dart';
 import 'package:playroom/core/theme/theme_controller.dart';
+import 'package:playroom/features/auth/presentation/auth_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'auth_test.dart';
 
 void main() {
   for (final theme in AppVisualTheme.values) {
@@ -25,7 +29,11 @@ void main() {
 
         await tester.pumpWidget(
           ProviderScope(
-            overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+            overrides: [
+              sharedPreferencesProvider.overrideWithValue(prefs),
+              tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+              authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            ],
             child: const PlayroomApp(),
           ),
         );

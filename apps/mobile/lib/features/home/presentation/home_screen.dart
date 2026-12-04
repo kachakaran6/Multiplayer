@@ -5,6 +5,7 @@ import '../../../app/router/app_router.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../auth/presentation/auth_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -12,6 +13,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppThemeTokens.of(context);
+    final auth = ref.watch(authControllerProvider);
+    final identity = auth.identity;
 
     return CustomScrollView(
       slivers: [
@@ -41,21 +44,54 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (auth.sessionExpiredNotice) ...[
+                SizedBox(height: t.space3),
+                AppSurface(
+                  variant: AppSurfaceVariant.subtle,
+                  borderColor: t.warning,
+                  padding: EdgeInsets.all(t.space3),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: t.warning,
+                        size: 20,
+                      ),
+                      SizedBox(width: t.space2),
+                      Expanded(
+                        child: Text(
+                          'Your signed-in session expired. You can still play as a guest or sign in again.',
+                          style: t.captionStyle.copyWith(color: t.textPrimary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               SizedBox(height: t.space4),
               AppSurface(
                 variant: AppSurfaceVariant.standard,
                 padding: EdgeInsets.all(t.space3),
                 child: PlayerIdentityRow(
-                  displayName: 'Guest Player',
-                  subtitle: 'Ready to play immediately',
-                  badgeText: 'Guest',
-                  isGuest: true,
-                  trailing: AppButton(
-                    label: 'Sign in',
-                    variant: AppButtonVariant.tertiary,
-                    size: AppButtonSize.sm,
-                    onPressed: () => context.go(AppRoutes.profile),
-                  ),
+                  displayName: identity.displayName,
+                  subtitle: identity.isRegistered
+                      ? (identity.email ?? 'Verified player')
+                      : 'Ready to play immediately',
+                  badgeText: identity.isRegistered ? 'Verified' : 'Guest',
+                  isGuest: identity.isGuest,
+                  trailing: identity.isGuest
+                      ? AppButton(
+                          label: 'Sign in',
+                          variant: AppButtonVariant.tertiary,
+                          size: AppButtonSize.sm,
+                          onPressed: () => context.push(AppRoutes.signIn),
+                        )
+                      : AppButton(
+                          label: 'Profile',
+                          variant: AppButtonVariant.tertiary,
+                          size: AppButtonSize.sm,
+                          onPressed: () => context.go(AppRoutes.profile),
+                        ),
                 ),
               ),
               SizedBox(height: t.space4),
@@ -142,7 +178,9 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Sign in with email OTP to track your wins and climb the board.',
+                            identity.isRegistered
+                                ? 'View leaderboard standings and your current rank.'
+                                : 'Sign in with email OTP to track your wins and climb the board.',
                             style: t.captionStyle,
                           ),
                         ],

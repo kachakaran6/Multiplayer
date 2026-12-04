@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_theme_tokens.dart';
+import '../../features/auth/presentation/otp_verify_screen.dart';
+import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/leaderboard/presentation/leaderboard_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -15,6 +17,8 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String settings = '/settings';
   static const String gallery = '/gallery';
+  static const String signIn = '/auth/sign-in';
+  static const String otpVerify = '/auth/verify';
 }
 
 GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
@@ -59,6 +63,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
       GoRoute(
         path: AppRoutes.gallery,
         builder: (context, state) => const ComponentGalleryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.otpVerify,
+        builder: (context, state) => const OtpVerifyScreen(),
       ),
     ],
   );
