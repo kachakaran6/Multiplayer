@@ -21,6 +21,9 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | Redesign P6 Game Board & Results | Done | [REDESIGN_P6_GAME_RESULTS.md](reports/REDESIGN_P6_GAME_RESULTS.md), `flutter analyze` (0 issues), 30/30 Flutter tests + updated game goldens | None |
 | Redesign P7 Profile, Rankings & Settings | Done | [REDESIGN_P7_PROFILE_SETTINGS.md](reports/REDESIGN_P7_PROFILE_SETTINGS.md), `flutter analyze` (0 issues), 30/30 Flutter tests + updated goldens | None |
 | Redesign P8 Responsive, A11y & Regression | Done | [REDESIGN_P8_VERIFICATION.md](reports/REDESIGN_P8_VERIFICATION.md), 9/9 API unit suites (21 tests), `flutter analyze` (0 issues), 31/31 Flutter tests, APK built, Chrome UI verified | None |
+| Prod P1–P4 Audit, Light/Dark & 5 Accents | Done | [PROD_P1_AUDIT.md](reports/PROD_P1_AUDIT.md), [PROD_P2_P4_THEMES_ACCENTS.md](reports/PROD_P2_P4_THEMES_ACCENTS.md), 32/32 Flutter tests (30 theme/mode/accent WCAG pairs) | None |
+| Prod P5–P7 Coolify Deploy, Test OTP & Live E2E | Done | Deployed `https://playroom-api.141.148.214.132.sslip.io` (`running:healthy`), `/health` & `/ready` 200 OK, live 2P WSS & Postgres E2E passed, `ENABLE_TEST_OTP` verified | Production SMTP credentials awaited before strict `NODE_ENV=production` cutover |
+| Prod P8–P11 Android Build, Handover Docs & QA | Ready (Awaiting Signing Key) | [HANDOVER.md](HANDOVER.md), [CHECKLIST.md](CHECKLIST.md), [BUGS.md](BUGS.md), APK + AAB built cleanly | Release keystore (`key.properties`/`.jks`) & Play Console Internal Testing upload await owner credentials |
 
 ## Current known issues
 - `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.
