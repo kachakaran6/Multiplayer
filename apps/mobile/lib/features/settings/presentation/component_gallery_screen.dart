@@ -78,11 +78,12 @@ class _ComponentGalleryScreenState
             ),
           ),
           SizedBox(height: t.space5),
-          Text('Buttons', style: t.headlineStyle),
+          Text('Tactile 3D Buttons', style: t.headlineStyle),
           SizedBox(height: t.space3),
           Wrap(
             spacing: t.space2,
             runSpacing: t.space2,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               AppButton(label: 'Primary', onPressed: () {}),
               AppButton(
@@ -91,8 +92,8 @@ class _ComponentGalleryScreenState
                 onPressed: () {},
               ),
               AppButton(
-                label: 'Tertiary',
-                variant: AppButtonVariant.tertiary,
+                label: 'Outline',
+                variant: AppButtonVariant.outline,
                 onPressed: () {},
               ),
               AppButton(
@@ -100,8 +101,60 @@ class _ComponentGalleryScreenState
                 variant: AppButtonVariant.destructive,
                 onPressed: () {},
               ),
+              AppButton(
+                label: 'Game Action',
+                variant: AppButtonVariant.gameAction,
+                leadingIcon: Icons.sports_esports_outlined,
+                onPressed: () {},
+              ),
+              AppButton(
+                label: 'Tertiary',
+                variant: AppButtonVariant.tertiary,
+                onPressed: () {},
+              ),
               const AppButton(label: 'Disabled', onPressed: null),
               AppButton(label: 'Loading', isLoading: true, onPressed: () {}),
+              AppIconButton(
+                icon: Icons.share_outlined,
+                tooltip: 'Icon key',
+                onPressed: () {},
+              ),
+              AppIconButton(
+                icon: Icons.qr_code_2_rounded,
+                tooltip: 'Primary icon key',
+                variant: AppButtonVariant.primary,
+                onPressed: () {},
+              ),
+            ],
+          ),
+          SizedBox(height: t.space5),
+          Text('Paper & Depth Surfaces', style: t.headlineStyle),
+          SizedBox(height: t.space3),
+          Row(
+            children: [
+              Expanded(
+                child: AppSurface(
+                  variant: AppSurfaceVariant.paper,
+                  padding: EdgeInsets.all(t.space3),
+                  child: Text('Paper', style: t.labelStyle),
+                ),
+              ),
+              SizedBox(width: t.space2),
+              Expanded(
+                child: AppSurface(
+                  variant: AppSurfaceVariant.raised,
+                  padding: EdgeInsets.all(t.space3),
+                  child: Text('Raised', style: t.labelStyle),
+                ),
+              ),
+              SizedBox(width: t.space2),
+              Expanded(
+                child: AppSurface(
+                  variant: AppSurfaceVariant.recessed,
+                  padding: EdgeInsets.all(t.space3),
+                  child: Text('Recessed', style: t.labelStyle),
+                ),
+              ),
             ],
           ),
           SizedBox(height: t.space5),

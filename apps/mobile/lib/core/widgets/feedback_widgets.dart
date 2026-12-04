@@ -26,36 +26,37 @@ class AppStatePanel extends StatelessWidget {
     final t = AppThemeTokens.of(context);
     final (IconData icon, Color tone) = switch (kind) {
       AppFeedbackKind.loading => (Icons.hourglass_top_rounded, t.accent),
-      AppFeedbackKind.empty => (Icons.inbox_rounded, t.textSecondary),
+      AppFeedbackKind.empty => (Icons.menu_book_outlined, t.textSecondary),
       AppFeedbackKind.error => (Icons.error_outline_rounded, t.danger),
       AppFeedbackKind.offline => (Icons.wifi_off_rounded, t.warning),
     };
 
     return AppSurface(
-      variant: AppSurfaceVariant.standard,
+      variant: AppSurfaceVariant.paper,
       padding: EdgeInsets.all(t.space5),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (kind == AppFeedbackKind.loading)
             SizedBox(
-              width: 32,
-              height: 32,
+              width: 30,
+              height: 30,
               child: CircularProgressIndicator(
-                strokeWidth: 3,
+                strokeWidth: 2.5,
                 valueColor: AlwaysStoppedAnimation<Color>(t.accent),
               ),
             )
           else
             Container(
-              width: 48,
-              height: 48,
+              width: 46,
+              height: 46,
               decoration: BoxDecoration(
-                color: tone.withValues(alpha: 0.12),
+                color: t.recessedSurface,
                 borderRadius: BorderRadius.circular(t.radiusSm),
+                border: Border.all(color: t.border, width: t.borderWidth),
               ),
               alignment: Alignment.center,
-              child: Icon(icon, color: tone, size: 24),
+              child: Icon(icon, color: tone, size: 22),
             ),
           SizedBox(height: t.space3),
           Text(title, textAlign: TextAlign.center, style: t.titleStyle),
@@ -98,7 +99,7 @@ class AppSkeleton extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: t.surfaceSubtle,
+        color: t.recessedSurface,
         borderRadius: BorderRadius.circular(borderRadius ?? t.radiusXs),
       ),
     );
@@ -118,7 +119,15 @@ class AppToast {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: isError ? t.danger : t.surfaceElevated,
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: isError ? t.danger : t.raisedSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(t.radiusSm),
+            side: BorderSide(
+              color: isError ? t.danger : t.borderStrong,
+              width: t.borderWidth,
+            ),
+          ),
           content: Text(
             message,
             style: t.bodyStyle.copyWith(
@@ -143,10 +152,10 @@ Future<T?> showAppDialog<T>({
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
-        backgroundColor: t.surfaceElevated,
+        backgroundColor: t.raisedSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(t.radiusMd),
-          side: BorderSide(color: t.border, width: t.borderWidth),
+          side: BorderSide(color: t.borderStrong, width: t.borderWidth),
         ),
         title: Text(title, style: t.headlineStyle),
         content: Text(
@@ -157,7 +166,7 @@ Future<T?> showAppDialog<T>({
           if (cancelLabel != null)
             AppButton(
               label: cancelLabel,
-              variant: AppButtonVariant.tertiary,
+              variant: AppButtonVariant.outline,
               onPressed: () => Navigator.of(dialogContext).pop(false),
             ),
           AppButton(
@@ -182,10 +191,10 @@ Future<T?> showAppBottomSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: t.surfaceElevated,
+    backgroundColor: t.paperSurface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(t.radiusLg)),
-      side: BorderSide(color: t.border, width: t.borderWidth),
+      side: BorderSide(color: t.borderStrong, width: t.borderWidth),
     ),
     builder: (sheetContext) {
       return SafeArea(
@@ -205,7 +214,7 @@ Future<T?> showAppBottomSheet<T>({
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: t.border,
+                    color: t.borderStrong,
                     borderRadius: BorderRadius.circular(t.radiusPill),
                   ),
                 ),

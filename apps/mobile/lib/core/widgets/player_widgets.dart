@@ -4,6 +4,7 @@ import 'app_surface.dart';
 
 enum ConnectionStatus { connected, reconnecting, offline }
 
+/// Bookplate-inspired monogram medallion for players.
 class PlayerAvatar extends StatelessWidget {
   const PlayerAvatar({
     super.key,
@@ -22,9 +23,7 @@ class PlayerAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppThemeTokens.of(context);
     final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
-    final bg =
-        accentColor ??
-        (isGuest ? t.surfaceSubtle : t.accent.withValues(alpha: 0.16));
+    final bg = accentColor ?? (isGuest ? t.recessedSurface : t.raisedSurface);
     final fg = accentColor != null
         ? Colors.white
         : (isGuest ? t.textSecondary : t.accent);
@@ -32,21 +31,26 @@ class PlayerAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
+      padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(
-        color: bg,
+        color: t.paperSurface,
         shape: BoxShape.circle,
         border: Border.all(
-          color: accentColor ?? t.border,
-          width: t.borderWidth > 1 ? 1.5 : 1,
+          color: accentColor ?? t.borderStrong,
+          width: t.borderWidth,
         ),
       ),
-      alignment: Alignment.center,
-      child: Text(
-        initial,
-        style: t.titleStyle.copyWith(
-          color: fg,
-          fontSize: size * 0.42,
-          fontWeight: FontWeight.w700,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+        child: Center(
+          child: Text(
+            initial,
+            style: t.titleStyle.copyWith(
+              color: fg,
+              fontSize: size * 0.40,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ),
     );
@@ -107,13 +111,18 @@ class PlayerIdentityRow extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: t.surfaceSubtle,
-                        borderRadius: BorderRadius.circular(t.radiusPill),
+                        color: t.recessedSurface,
+                        borderRadius: BorderRadius.circular(t.radiusXs),
                         border: Border.all(color: t.border, width: 1),
                       ),
                       child: Text(
                         badgeText!,
-                        style: t.captionStyle.copyWith(color: t.textSecondary),
+                        style: t.captionStyle.copyWith(
+                          color: t.textSecondary,
+                          letterSpacing: 0.4,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                 ],
@@ -136,9 +145,19 @@ class PlayerIdentityRow extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: (markColor ?? t.accent).withValues(alpha: 0.14),
+              color: t.raisedSurface,
               borderRadius: BorderRadius.circular(t.radiusXs),
-              border: Border.all(color: markColor ?? t.accent, width: 1.5),
+              border: Border.all(
+                color: markColor ?? t.borderStrong,
+                width: t.borderWidth,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: t.shadowAmbient,
+                  offset: const Offset(0, 2),
+                  blurRadius: 0,
+                ),
+              ],
             ),
             alignment: Alignment.center,
             child: Text(
@@ -178,7 +197,7 @@ class PlayerWaitingSlot extends StatelessWidget {
     final occupied = playerName != null && playerName!.isNotEmpty;
 
     return AppSurface(
-      variant: occupied ? AppSurfaceVariant.elevated : AppSurfaceVariant.subtle,
+      variant: occupied ? AppSurfaceVariant.raised : AppSurfaceVariant.recessed,
       padding: EdgeInsets.all(t.space3),
       child: occupied
           ? PlayerIdentityRow(
@@ -198,13 +217,14 @@ class PlayerWaitingSlot extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
+                    color: t.paperSurface,
                     shape: BoxShape.circle,
-                    border: Border.all(color: t.border, width: 1.5),
+                    border: Border.all(color: t.borderStrong, width: 1.25),
                   ),
                   alignment: Alignment.center,
                   child: SizedBox(
-                    width: 16,
-                    height: 16,
+                    width: 15,
+                    height: 15,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation<Color>(
@@ -242,11 +262,7 @@ class ConnectionStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppThemeTokens.of(context);
     final (Color dotColor, String label, IconData icon) = switch (status) {
-      ConnectionStatus.connected => (
-        t.success,
-        'Connected',
-        Icons.wifi_rounded,
-      ),
+      ConnectionStatus.connected => (t.success, 'Connected', Icons.circle),
       ConnectionStatus.reconnecting => (
         t.warning,
         'Reconnecting…',
@@ -259,24 +275,28 @@ class ConnectionStatusBadge extends StatelessWidget {
       label: 'Connection status: $label',
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: t.space3,
-          vertical: t.space1 + 2,
+          horizontal: t.space2 + 2,
+          vertical: t.space1 + 1,
         ),
         decoration: BoxDecoration(
-          color: dotColor.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(t.radiusPill),
-          border: Border.all(color: dotColor.withValues(alpha: 0.4), width: 1),
+          color: t.recessedSurface,
+          borderRadius: BorderRadius.circular(t.radiusXs),
+          border: Border.all(color: t.border, width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: dotColor),
+            Icon(
+              icon,
+              size: status == ConnectionStatus.connected ? 9 : 13,
+              color: dotColor,
+            ),
             SizedBox(width: t.space1 + 2),
             Text(
               label,
               style: t.captionStyle.copyWith(
-                color: dotColor,
-                fontWeight: FontWeight.w700,
+                color: t.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

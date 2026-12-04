@@ -20,6 +20,7 @@ class AppTextField extends StatelessWidget {
     this.maxLength,
     this.inputFormatters,
     this.autofocus = false,
+    this.textStyle,
   });
 
   final String label;
@@ -37,6 +38,7 @@ class AppTextField extends StatelessWidget {
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
   final bool autofocus;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -47,56 +49,76 @@ class AppTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: t.labelStyle.copyWith(color: t.textPrimary)),
-        SizedBox(height: t.space2),
-        TextField(
-          controller: controller,
-          enabled: enabled,
-          autofocus: autofocus,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          maxLength: maxLength,
-          inputFormatters: inputFormatters,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          style: t.bodyStyle.copyWith(
-            color: enabled ? t.textPrimary : t.textDisabled,
+        Text(
+          label,
+          style: t.labelStyle.copyWith(
+            color: t.textPrimary,
+            letterSpacing: 0.25,
           ),
-          decoration: InputDecoration(
-            counterText: '',
-            hintText: hintText,
-            hintStyle: t.bodyStyle.copyWith(color: t.textDisabled),
-            filled: true,
-            fillColor: enabled ? t.surface : t.surfaceSubtle,
-            prefixIcon: prefixIcon != null
-                ? Icon(
-                    prefixIcon,
-                    size: 20,
-                    color: hasError ? t.danger : t.textSecondary,
-                  )
-                : null,
-            suffixIcon: suffix,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: t.space4,
-              vertical: t.space3,
+        ),
+        SizedBox(height: t.space2),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: enabled ? t.recessedSurface : t.secondarySurface,
+            borderRadius: BorderRadius.circular(t.radiusSm),
+            boxShadow: enabled
+                ? [
+                    BoxShadow(
+                      color: t.highlightEdge.withValues(alpha: 0.65),
+                      offset: const Offset(0, 1),
+                      blurRadius: 0,
+                    ),
+                  ]
+                : const [],
+          ),
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            autofocus: autofocus,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            maxLength: maxLength,
+            inputFormatters: inputFormatters,
+            onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            style: (textStyle ?? t.bodyStyle).copyWith(
+              color: enabled ? t.textPrimary : t.textDisabled,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(t.radiusSm),
-              borderSide: BorderSide(
-                color: hasError ? t.danger : t.border,
-                width: t.borderWidth,
+            decoration: InputDecoration(
+              counterText: '',
+              hintText: hintText,
+              hintStyle: t.bodyStyle.copyWith(color: t.textDisabled),
+              filled: false,
+              prefixIcon: prefixIcon != null
+                  ? Icon(
+                      prefixIcon,
+                      size: 19,
+                      color: hasError ? t.danger : t.textSecondary,
+                    )
+                  : null,
+              suffixIcon: suffix,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: t.space4,
+                vertical: t.space3 + 2,
               ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(t.radiusSm),
-              borderSide: BorderSide(
-                color: hasError ? t.danger : t.focus,
-                width: t.borderWidth + 0.8,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(t.radiusSm),
+                borderSide: BorderSide(
+                  color: hasError ? t.danger : t.borderStrong,
+                  width: t.borderWidth,
+                ),
               ),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(t.radiusSm),
-              borderSide: BorderSide(color: t.divider, width: t.borderWidth),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(t.radiusSm),
+                borderSide: BorderSide(
+                  color: hasError ? t.danger : t.focus,
+                  width: t.borderWidth + 0.8,
+                ),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(t.radiusSm),
+                borderSide: BorderSide(color: t.divider, width: t.borderWidth),
+              ),
             ),
           ),
         ),
@@ -158,7 +180,7 @@ class AppCodeInput extends StatelessWidget {
       controller: controller,
       hintText: 'ABC234',
       errorText: errorText,
-      helperText: 'Enter the 6-character code from your friend.',
+      helperText: 'Enter the 6-character invitation code.',
       prefixIcon: Icons.tag_rounded,
       maxLength: 6,
       enabled: enabled,
@@ -167,6 +189,7 @@ class AppCodeInput extends StatelessWidget {
       inputFormatters: [_UppercaseCodeFormatter()],
       onChanged: onChanged,
       onSubmitted: onSubmitted,
+      textStyle: t.tabularNumericTitle.copyWith(letterSpacing: 3.5),
       suffix: controller.text.isNotEmpty
           ? IconButton(
               tooltip: 'Clear code',
@@ -181,6 +204,7 @@ class AppCodeInput extends StatelessWidget {
   }
 }
 
+/// Recessed six-digit letterpress verification well.
 class AppOtpInput extends StatelessWidget {
   const AppOtpInput({
     super.key,
@@ -220,36 +244,61 @@ class AppOtpInput extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: List.generate(length, (index) {
                       final char = index < digits.length ? digits[index] : '';
+                      final isFilled = char.isNotEmpty;
                       final isActive =
                           index == digits.length.clamp(0, length - 1);
                       return Expanded(
                         child: Container(
-                          height: 54,
+                          height: 56,
                           margin: EdgeInsets.symmetric(
                             horizontal: index == 0 || index == length - 1
                                 ? 0
-                                : 4,
+                                : 3,
                           ),
                           decoration: BoxDecoration(
-                            color: enabled ? t.surface : t.surfaceSubtle,
+                            color: enabled
+                                ? (isFilled
+                                      ? t.raisedSurface
+                                      : t.recessedSurface)
+                                : t.secondarySurface,
                             borderRadius: BorderRadius.circular(t.radiusSm),
                             border: Border.all(
                               color: hasError
                                   ? t.danger
                                   : isActive
                                   ? t.focus
-                                  : t.border,
+                                  : (isFilled ? t.borderStrong : t.border),
                               width: isActive
                                   ? t.borderWidth + 0.8
                                   : t.borderWidth,
                             ),
+                            boxShadow: isFilled && enabled
+                                ? [
+                                    BoxShadow(
+                                      color: t.shadowAmbient,
+                                      offset: const Offset(0, 2),
+                                      blurRadius: 4,
+                                    ),
+                                  ]
+                                : const [],
                           ),
                           alignment: Alignment.center,
-                          child: Text(
-                            char,
-                            style: t.tabularNumericHeadline.copyWith(
-                              color: t.textPrimary,
-                            ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                char,
+                                style: t.tabularNumericHeadline.copyWith(
+                                  color: t.textPrimary,
+                                ),
+                              ),
+                              if (!isFilled)
+                                Container(
+                                  width: 14,
+                                  height: 1.5,
+                                  color: isActive ? t.accent : t.divider,
+                                ),
+                            ],
                           ),
                         ),
                       );

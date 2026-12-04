@@ -19,13 +19,20 @@ class StatMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppThemeTokens.of(context);
     return AppSurface(
-      variant: AppSurfaceVariant.standard,
-      padding: EdgeInsets.all(t.space3),
+      variant: AppSurfaceVariant.paper,
+      padding: EdgeInsets.symmetric(horizontal: t.space3, vertical: t.space3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: t.captionStyle),
+          Text(
+            label,
+            style: t.captionStyle.copyWith(
+              letterSpacing: 0.4,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           SizedBox(height: t.space1),
           Text(value, style: t.tabularNumericHeadline),
           if (caption != null) ...[
@@ -61,14 +68,14 @@ class LeaderboardRow extends StatelessWidget {
     final t = AppThemeTokens.of(context);
     return AppSurface(
       variant: isCurrentUser
-          ? AppSurfaceVariant.hero
-          : AppSurfaceVariant.standard,
+          ? AppSurfaceVariant.raised
+          : AppSurfaceVariant.paper,
       borderColor: isCurrentUser ? t.accent : t.border,
       padding: EdgeInsets.symmetric(horizontal: t.space3, vertical: t.space3),
       child: Row(
         children: [
           SizedBox(
-            width: 34,
+            width: 36,
             child: Text(
               '#$rank',
               style: t.tabularNumericTitle.copyWith(
@@ -98,6 +105,8 @@ class LeaderboardRow extends StatelessWidget {
                         'You',
                         style: t.captionStyle.copyWith(
                           color: t.accent,
+                          fontSize: 11,
+                          letterSpacing: 0.4,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -149,17 +158,17 @@ class MatchHistoryRow extends StatelessWidget {
         : t.danger;
 
     return AppSurface(
-      variant: AppSurfaceVariant.standard,
+      variant: AppSurfaceVariant.paper,
       onTap: onTap,
       padding: EdgeInsets.symmetric(horizontal: t.space3, vertical: t.space3),
       child: Row(
         children: [
           Container(
-            width: 10,
+            width: 4,
             height: 36,
             decoration: BoxDecoration(
               color: outcomeColor,
-              borderRadius: BorderRadius.circular(t.radiusPill),
+              borderRadius: BorderRadius.circular(t.radiusXs),
             ),
           ),
           SizedBox(width: t.space3),
@@ -180,17 +189,23 @@ class MatchHistoryRow extends StatelessWidget {
           ),
           Container(
             padding: EdgeInsets.symmetric(
-              horizontal: t.space3,
+              horizontal: t.space2 + 2,
               vertical: t.space1,
             ),
             decoration: BoxDecoration(
-              color: outcomeColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(t.radiusPill),
+              color: t.recessedSurface,
+              borderRadius: BorderRadius.circular(t.radiusXs),
+              border: Border.all(
+                color: outcomeColor.withValues(alpha: 0.45),
+                width: 1,
+              ),
             ),
             child: Text(
               outcomeLabel,
               style: t.captionStyle.copyWith(
                 color: outcomeColor,
+                fontSize: 11,
+                letterSpacing: 0.4,
                 fontWeight: FontWeight.w700,
               ),
             ),
