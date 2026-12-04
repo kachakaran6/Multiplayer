@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/theme/app_theme_tokens.dart';
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/leaderboard/presentation/leaderboard_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/settings/presentation/component_gallery_screen.dart';
+import '../../features/settings/presentation/settings_screen.dart';
+
+class AppRoutes {
+  const AppRoutes._();
+
+  static const String home = '/';
+  static const String rankings = '/rankings';
+  static const String profile = '/profile';
+  static const String settings = '/settings';
+  static const String gallery = '/gallery';
+}
+
+GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
+  return GoRouter(
+    initialLocation: initialLocation,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return _AppShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.rankings,
+                builder: (context, state) => const LeaderboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.gallery,
+        builder: (context, state) => const ComponentGalleryScreen(),
+      ),
+    ],
+  );
+}
+
+class _AppShell extends StatelessWidget {
+  const _AppShell({required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppThemeTokens.of(context);
+    return Scaffold(
+      body: SafeArea(child: navigationShell),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: t.surface,
+          border: Border(top: BorderSide(color: t.divider, width: 1)),
+        ),
+        child: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          backgroundColor: t.surface,
+          indicatorColor: t.accent.withValues(alpha: 0.14),
+          elevation: 0,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          onDestinationSelected: (index) {
+            navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            );
+          },
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.sports_esports_outlined, color: t.textSecondary),
+              selectedIcon: Icon(Icons.sports_esports_rounded, color: t.accent),
+              label: 'Play',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.leaderboard_outlined, color: t.textSecondary),
+              selectedIcon: Icon(Icons.leaderboard_rounded, color: t.accent),
+              label: 'Rankings',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded, color: t.textSecondary),
+              selectedIcon: Icon(Icons.person_rounded, color: t.accent),
+              label: 'Profile',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,83 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'app_theme_models.dart';
+
+@immutable
+class ThemeSettingsState {
+  const ThemeSettingsState({
+    this.visualTheme = AppVisualTheme.minimalist,
+    this.appearance = AppAppearance.system,
+    this.hapticsEnabled = true,
+    this.soundEnabled = false,
+  });
+
+  final AppVisualTheme visualTheme;
+  final AppAppearance appearance;
+  final bool hapticsEnabled;
+  final bool soundEnabled;
+
+  ThemeSettingsState copyWith({
+    AppVisualTheme? visualTheme,
+    AppAppearance? appearance,
+    bool? hapticsEnabled,
+    bool? soundEnabled,
+  }) {
+    return ThemeSettingsState(
+      visualTheme: visualTheme ?? this.visualTheme,
+      appearance: appearance ?? this.appearance,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+      soundEnabled: soundEnabled ?? this.soundEnabled,
+    );
+  }
+}
+
+final sharedPreferencesProvider = Provider<SharedPreferences?>((ref) => null);
+
+class ThemeSettingsNotifier extends Notifier<ThemeSettingsState> {
+  static const _themeKey = 'playroom.visual_theme';
+  static const _appearanceKey = 'playroom.appearance';
+  static const _hapticsKey = 'playroom.haptics_enabled';
+  static const _soundKey = 'playroom.sound_enabled';
+
+  @override
+  ThemeSettingsState build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    if (prefs == null) {
+      return const ThemeSettingsState();
+    }
+    return ThemeSettingsState(
+      visualTheme: AppVisualTheme.fromId(prefs.getString(_themeKey)),
+      appearance: AppAppearance.fromId(prefs.getString(_appearanceKey)),
+      hapticsEnabled: prefs.getBool(_hapticsKey) ?? true,
+      soundEnabled: prefs.getBool(_soundKey) ?? false,
+    );
+  }
+
+  Future<void> setVisualTheme(AppVisualTheme theme) async {
+    state = state.copyWith(visualTheme: theme);
+    await ref.read(sharedPreferencesProvider)?.setString(_themeKey, theme.id);
+  }
+
+  Future<void> setAppearance(AppAppearance appearance) async {
+    state = state.copyWith(appearance: appearance);
+    await ref
+        .read(sharedPreferencesProvider)
+        ?.setString(_appearanceKey, appearance.id);
+  }
+
+  Future<void> setHapticsEnabled(bool enabled) async {
+    state = state.copyWith(hapticsEnabled: enabled);
+    await ref.read(sharedPreferencesProvider)?.setBool(_hapticsKey, enabled);
+  }
+
+  Future<void> setSoundEnabled(bool enabled) async {
+    state = state.copyWith(soundEnabled: enabled);
+    await ref.read(sharedPreferencesProvider)?.setBool(_soundKey, enabled);
+  }
+}
+
+final themeSettingsProvider =
+    NotifierProvider<ThemeSettingsNotifier, ThemeSettingsState>(
+      ThemeSettingsNotifier.new,
+    );

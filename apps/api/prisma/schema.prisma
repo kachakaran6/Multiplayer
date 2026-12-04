@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomStatus {
+  WAITING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum MatchStatus {
+  ACTIVE
+  COMPLETED
+  ABANDONED
+}
+
+enum MatchResult {
+  X_WIN
+  O_WIN
+  DRAW
+}
+
+enum PlayerMark {
+  X
+  O
+}
+
+model User {
+  id              String            @id @default(uuid()) @db.Uuid
+  email           String            @unique
+  emailVerifiedAt DateTime?         @db.Timestamptz(6)
+  displayName     String
+  avatarKey       String            @default("default")
+  createdAt       DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(6)
+
+  refreshSessions RefreshSession[]
+  hostedRooms     Room[]            @relation("RoomHostUser")
+  playerXMatches  Match[]           @relation("MatchPlayerXUser")
+  playerOMatches  Match[]           @relation("MatchPlayerOUser")
+  winnerMatches   Match[]           @relation("MatchWinnerUser")
+  stats           PlayerGameStats[]
+  ratingEvents    RatingEvent[]
+}
+
+model GuestIdentity {
+  id             String    @id @default(uuid()) @db.Uuid
+  guestTokenHash String    @unique
+  displayName    String
+  avatarKey      String    @default("guest")
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt      DateTime  @db.Timestamptz(6)
+
+  hostedRooms    Room[]    @relation("RoomHostGuest")
+  playerXMatches Match[]   @relation("MatchPlayerXGuest")
+  playerOMatches Match[]   @relation("MatchPlayerOGuest")
+}
+
+model OtpChallenge {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String
+  codeHash     String
+  purpose      String    @default("AUTH")
+  expiresAt    DateTime  @db.Timestamptz(6)
+  consumedAt   DateTime? @db.Timestamptz(6)
+  attemptCount Int       @default(0)
+  requestIp    String?
+  createdAt    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([email, purpose, createdAt])
+}
+
+model RefreshSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(6)
+  revokedAt DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model GameDefinition {
+  key            String  @id
+  displayName    String
+  enabled        Boolean @default(true)
+  rankingEnabled Boolean @default(true)
+  rulesVersion   Int     @default(1)
+
+  rooms   Room[]
+  matches Match[]
+  stats   PlayerGameStats[]
+}
+
+model Room {
+  id           String     @id @default(uuid()) @db.Uuid
+  code         String
+  codeHash     String     @unique
+  gameKey      String
+  status       RoomStatus @default(WAITING)
+  hostUserId   String?    @db.Uuid
+  hostGuestId  String?    @db.Uuid
+  guestUserId  String?    @db.Uuid
+  guestGuestId String?    @db.Uuid
+  expiresAt    DateTime   @db.Timestamptz(6)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(6)
+
+  game      GameDefinition @relation(fields: [gameKey], references: [key])
+  hostUser  User?          @relation("RoomHostUser", fields: [hostUserId], references: [id], onDelete: SetNull)
+  hostGuest GuestIdentity? @relation("RoomHostGuest", fields: [hostGuestId], references: [id], onDelete: SetNull)
+  matches   Match[]
+
+  @@index([code, status])
+  @@index([status, expiresAt])
+}
+
+model Match {
+  id             String       @id @default(uuid()) @db.Uuid
+  roomId         String       @db.Uuid
+  gameKey        String
+  rulesVersion   Int          @default(1)
+  status         MatchStatus  @default(ACTIVE)
+  playerXUserId  String?      @db.Uuid
+  playerXGuestId String?      @db.Uuid
+  playerOUserId  String?      @db.Uuid
+  playerOGuestId String?      @db.Uuid
+  winnerUserId   String?      @db.Uuid
+  result         MatchResult?
+  boardState     String       @default("_________")
+  nextTurn       PlayerMark   @default(X)
+  version        Int          @default(0)
+  isRanked       Boolean      @default(false)
+  startedAt      DateTime     @default(now()) @db.Timestamptz(6)
+  completedAt    DateTime?    @db.Timestamptz(6)
+
+  room         Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  game         GameDefinition @relation(fields: [gameKey], references: [key])
+  playerXUser  User?          @relation("MatchPlayerXUser", fields: [playerXUserId], references: [id], onDelete: SetNull)
+  playerXGuest GuestIdentity? @relation("MatchPlayerXGuest", fields: [playerXGuestId], references: [id], onDelete: SetNull)
+  playerOUser  User?          @relation("MatchPlayerOUser", fields: [playerOUserId], references: [id], onDelete: SetNull)
+  playerOGuest GuestIdentity? @relation("MatchPlayerOGuest", fields: [playerOGuestId], references: [id], onDelete: SetNull)
+  winnerUser   User?          @relation("MatchWinnerUser", fields: [winnerUserId], references: [id], onDelete: SetNull)
+
+  moves        Move[]
+  ratingEvents RatingEvent[]
+
+  @@index([roomId, startedAt])
+  @@index([playerXUserId, completedAt])
+  @@index([playerOUserId, completedAt])
+}
+
+model Move {
+  id             String     @id @default(uuid()) @db.Uuid
+  matchId        String     @db.Uuid
+  playerActorId  String
+  mark           PlayerMark
+  cellIndex      Int
+  moveNumber     Int
+  idempotencyKey String
+  createdAt      DateTime   @default(now()) @db.Timestamptz(6)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, moveNumber])
+  @@unique([matchId, idempotencyKey])
+  @@unique([matchId, cellIndex])
+}
+
+model PlayerGameStats {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  gameKey       String
+  gamesPlayed   Int      @default(0)
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  draws         Int      @default(0)
+  rating        Int      @default(1000)
+  currentStreak Int      @default(0)
+  bestStreak    Int      @default(0)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game GameDefinition @relation(fields: [gameKey], references: [key])
+
+  @@unique([userId, gameKey])
+  @@index([gameKey, rating(sort: Desc), wins(sort: Desc), gamesPlayed(sort: Asc)])
+}
+
+model RatingEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  matchId      String   @db.Uuid
+  userId       String   @db.Uuid
+  beforeRating Int
+  afterRating  Int
+  delta        Int
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, userId])
+  @@index([userId, createdAt])
+}

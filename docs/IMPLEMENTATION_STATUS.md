@@ -5,8 +5,8 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | Phase | Status | Evidence | Blockers |
 |---|---|---|---|
 | P0 Repository audit | Done | [P0_REPO_AUDIT.md](reports/P0_REPO_AUDIT.md), [ADR.md](ADR.md) | None |
-| P1 Foundation/design system | In progress | | |
-| P2 Guest/auth/OTP | Not started | | |
+| P1 Foundation/design system | Done | [P1_FOUNDATION_DESIGN_SYSTEM.md](reports/P1_FOUNDATION_DESIGN_SYSTEM.md), 10/10 Flutter tests, 6/6 API tests | None |
+| P2 Guest/auth/OTP | In progress | | |
 | P3 Rooms/code/QR | Not started | | |
 | P4 Realtime Tic Tac Toe | Not started | | |
 | P5 Results/reconnect polish | Not started | | |
@@ -17,7 +17,7 @@ Update this file after each phase. Do not pre-mark phases as complete.
 ## Current known issues
 - `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.
 - Docker daemon is currently stopped locally; PostgreSQL 18 Windows service is installed/running, port configuration to be checked before DB tests.
-- No physical Android devices or emulators attached locally; Android APK builds and headless Flutter widget/golden tests will be used, with physical-device QA noted accurately.
+- No physical Android devices or emulators attached locally; Android APK builds and headless Flutter widget/golden tests are used, with physical-device QA noted accurately.
 
 ## Decisions / ADR index
 - [2026-12-04] [ADR-001](ADR.md#adr-001-repository-layout-monorepo-with-clean-app-boundaries): Monorepo layout (`apps/mobile`, `apps/api`, `packages/contracts`, `infra/`).
