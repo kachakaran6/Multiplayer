@@ -1,7 +1,103 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_theme_tokens.dart';
 import 'app_button.dart';
 import 'app_surface.dart';
+
+/// Miniature carved Tic Tac Toe grid emblem for the focal match plaque.
+class _MiniBoardEmblem extends StatelessWidget {
+  const _MiniBoardEmblem({required this.t});
+
+  final AppThemeTokens t;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 52,
+      height: 52,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: t.recessedSurface,
+        borderRadius: BorderRadius.circular(t.radiusSm),
+        border: Border.all(color: t.borderStrong, width: t.borderWidth),
+      ),
+      child: CustomPaint(
+        painter: _MiniGridPainter(
+          gridColor: t.borderStrong,
+          xColor: t.playerX,
+          oColor: t.playerO,
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniGridPainter extends CustomPainter {
+  const _MiniGridPainter({
+    required this.gridColor,
+    required this.xColor,
+    required this.oColor,
+  });
+
+  final Color gridColor;
+  final Color xColor;
+  final Color oColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final thirdW = size.width / 3;
+    final thirdH = size.height / 3;
+    final gridPaint = Paint()
+      ..color = gridColor
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+
+    for (var i = 1; i <= 2; i++) {
+      canvas.drawLine(
+        Offset(thirdW * i, 0),
+        Offset(thirdW * i, size.height),
+        gridPaint,
+      );
+      canvas.drawLine(
+        Offset(0, thirdH * i),
+        Offset(size.width, thirdH * i),
+        gridPaint,
+      );
+    }
+
+    final xPaint = Paint()
+      ..color = xColor
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(
+      const Offset(2.5, 2.5),
+      Offset(thirdW - 2.5, thirdH - 2.5),
+      xPaint,
+    );
+    canvas.drawLine(
+      Offset(thirdW - 2.5, 2.5),
+      Offset(2.5, thirdH - 2.5),
+      xPaint,
+    );
+
+    final oPaint = Paint()
+      ..color = oColor
+      ..strokeWidth = 1.8
+      ..style = PaintingStyle.stroke;
+    canvas.drawCircle(
+      Offset(size.width * 0.5, size.height * 0.5),
+      thirdW * 0.28,
+      oPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniGridPainter oldDelegate) =>
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.xColor != xColor ||
+      oldDelegate.oColor != oColor;
+}
 
 class GameTile extends StatelessWidget {
   const GameTile({
@@ -29,21 +125,9 @@ class GameTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: t.accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(t.radiusSm),
-                  border: Border.all(
-                    color: t.accent.withValues(alpha: 0.35),
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Icon(Icons.grid_3x3_rounded, color: t.accent, size: 26),
-              ),
+              _MiniBoardEmblem(t: t),
               SizedBox(width: t.space3),
               Expanded(
                 child: Column(
@@ -51,35 +135,44 @@ class GameTile extends StatelessWidget {
                   children: [
                     Text(title, style: t.headlineStyle),
                     const SizedBox(height: 2),
-                    Text(playerCountLabel, style: t.captionStyle),
+                    Text(
+                      playerCountLabel,
+                      style: t.captionStyle.copyWith(color: t.textSecondary),
+                    ),
                   ],
                 ),
               ),
               if (badgeText != null)
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: t.space3,
+                    horizontal: t.space2 + 2,
                     vertical: t.space1,
                   ),
                   decoration: BoxDecoration(
-                    color: t.accent.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(t.radiusPill),
+                    color: t.recessedSurface,
+                    borderRadius: BorderRadius.circular(t.radiusXs),
+                    border: Border.all(color: t.borderStrong, width: 1),
                   ),
                   child: Text(
                     badgeText!,
                     style: t.captionStyle.copyWith(
                       color: t.accent,
                       fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
                     ),
                   ),
                 ),
             ],
           ),
-          SizedBox(height: t.space3),
-          Text(subtitle, style: t.bodyStyle.copyWith(color: t.textSecondary)),
+          SizedBox(height: t.space4),
+          Text(
+            subtitle,
+            style: t.bodyStyle.copyWith(color: t.textSecondary, height: 1.45),
+          ),
           SizedBox(height: t.space4),
           AppButton(
             label: 'Play Tic Tac Toe',
+            variant: AppButtonVariant.gameAction,
             leadingIcon: Icons.play_arrow_rounded,
             expanded: true,
             size: AppButtonSize.lg,
@@ -91,7 +184,9 @@ class GameTile extends StatelessWidget {
   }
 }
 
-class RoomCodePanel extends StatelessWidget {
+/// Physical table-pass room invitation panel with monospaced numeric code
+/// typography, immediate copy confirmation feedback, and native share action.
+class RoomCodePanel extends StatefulWidget {
   const RoomCodePanel({
     super.key,
     required this.code,
@@ -104,20 +199,82 @@ class RoomCodePanel extends StatelessWidget {
   final VoidCallback? onShare;
 
   @override
+  State<RoomCodePanel> createState() => _RoomCodePanelState();
+}
+
+class _RoomCodePanelState extends State<RoomCodePanel> {
+  bool _justCopied = false;
+  Timer? _resetTimer;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  void _handleCopy() {
+    widget.onCopy?.call();
+    _resetTimer?.cancel();
+    setState(() => _justCopied = true);
+    _resetTimer = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) {
+        setState(() => _justCopied = false);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = AppThemeTokens.of(context);
     return AppSurface(
-      variant: AppSurfaceVariant.elevated,
+      variant: AppSurfaceVariant.hero,
+      padding: EdgeInsets.all(t.space5),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('ROOM CODE', style: t.captionStyle.copyWith(letterSpacing: 1.4)),
-          SizedBox(height: t.space2),
-          SelectableText(
-            code,
-            style: t.displayStyle.copyWith(
-              letterSpacing: 6,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'TABLE INVITATION CODE',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.captionStyle.copyWith(
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: t.textSecondary,
+                  ),
+                ),
+              ),
+              Text(
+                'ROOM PASS',
+                style: t.captionStyle.copyWith(
+                  letterSpacing: 1.0,
+                  fontSize: 10.5,
+                  color: t.accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: t.space3),
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: t.space3,
+              vertical: t.space4,
+            ),
+            decoration: BoxDecoration(
+              color: t.recessedSurface,
+              borderRadius: BorderRadius.circular(t.radiusSm),
+              border: Border.all(color: t.borderStrong, width: t.borderWidth),
+            ),
+            alignment: Alignment.center,
+            child: SelectionArea(
+              child: Text(
+                widget.code,
+                textAlign: TextAlign.center,
+                style: t.codeDisplayStyle.copyWith(color: t.textPrimary),
+              ),
             ),
           ),
           SizedBox(height: t.space4),
@@ -125,10 +282,12 @@ class RoomCodePanel extends StatelessWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Copy code',
+                  label: _justCopied ? 'Copied!' : 'Copy code',
                   variant: AppButtonVariant.secondary,
-                  leadingIcon: Icons.copy_rounded,
-                  onPressed: onCopy,
+                  leadingIcon: _justCopied
+                      ? Icons.check_rounded
+                      : Icons.copy_rounded,
+                  onPressed: widget.onCopy == null ? null : _handleCopy,
                 ),
               ),
               SizedBox(width: t.space3),
@@ -137,7 +296,7 @@ class RoomCodePanel extends StatelessWidget {
                   label: 'Share invite',
                   variant: AppButtonVariant.primary,
                   leadingIcon: Icons.share_rounded,
-                  onPressed: onShare,
+                  onPressed: widget.onShare,
                 ),
               ),
             ],
@@ -148,6 +307,7 @@ class RoomCodePanel extends StatelessWidget {
   }
 }
 
+/// Framed high-contrast quiet-zone QR code card for scanning table invites.
 class QrPanel extends StatelessWidget {
   const QrPanel({super.key, required this.inviteUri, this.qrWidget});
 
@@ -158,45 +318,56 @@ class QrPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppThemeTokens.of(context);
     return AppSurface(
-      variant: AppSurfaceVariant.standard,
+      variant: AppSurfaceVariant.paper,
+      padding: EdgeInsets.all(t.space4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Text(
+            'SCAN TO JOIN',
+            style: t.captionStyle.copyWith(
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.w700,
+              color: t.textSecondary,
+            ),
+          ),
+          SizedBox(height: t.space3),
           Container(
-            width: 176,
-            height: 176,
-            padding: EdgeInsets.all(t.space3),
+            padding: EdgeInsets.all(t.space3 + 2),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(t.radiusSm),
-              border: Border.all(color: t.border, width: 1.5),
+              border: Border.all(color: t.borderStrong, width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: t.shadowAmbient,
+                  offset: const Offset(0, 3),
+                  blurRadius: 8,
+                ),
+              ],
             ),
-            alignment: Alignment.center,
             child:
                 qrWidget ??
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.qr_code_2_rounded,
-                      size: 96,
-                      color: Color(0xFF141619),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'QR Ready',
-                      style: t.captionStyle.copyWith(
-                        color: const Color(0xFF5A606D),
+                const SizedBox(
+                  width: 148,
+                  height: 148,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.qr_code_2_rounded,
+                        size: 96,
+                        color: Color(0xFF141619),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
           ),
           SizedBox(height: t.space3),
           Text(
-            'Have your friend scan this QR code to join right away.',
+            'Have your friend point their camera at this pass to enter the table.',
             textAlign: TextAlign.center,
-            style: t.captionStyle,
+            style: t.captionStyle.copyWith(height: 1.4),
           ),
         ],
       ),
