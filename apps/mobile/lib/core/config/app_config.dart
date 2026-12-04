@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Centralized application configuration.
 ///
 /// Product naming and environment endpoints live here so feature screens
@@ -10,10 +12,15 @@ class AppConfig {
     defaultValue: 'Playroom',
   );
 
-  static const String apiBaseUrl = String.fromEnvironment(
+  static const String _configuredApiUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:3000',
+    defaultValue: '',
   );
+
+  static String get apiBaseUrl {
+    if (_configuredApiUrl.isNotEmpty) return _configuredApiUrl;
+    return kIsWeb ? 'http://localhost:3000' : 'http://10.0.2.2:3000';
+  }
 
   static const String deepLinkBase = String.fromEnvironment(
     'APP_DEEP_LINK_BASE',
