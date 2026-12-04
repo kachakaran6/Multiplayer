@@ -111,13 +111,13 @@ void main() {
     await tester.tap(find.byTooltip('Appearance & settings'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Aurora'));
+    await tester.tap(find.text('Graphite Press'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
 
-    expect(prefs.getString('playroom.visual_theme'), 'aurora');
+    expect(prefs.getString('playroom.visual_theme'), 'graphite_press');
     expect(prefs.getString('playroom.appearance'), 'dark');
   });
 
@@ -149,7 +149,7 @@ void main() {
       expect(find.byType(ComponentGalleryScreen), findsOneWidget);
       expect(find.text('Live Theme Matrix'), findsOneWidget);
 
-      await tester.tap(find.text('Chunky 3D'));
+      await tester.tap(find.text('Soft Clay'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);

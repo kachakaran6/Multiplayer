@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 import 'app_theme_models.dart';
 
-/// Semantic design tokens shared across all themes and future games.
+/// Semantic material, typography, depth, and motion tokens shared across
+/// every theme and screen.
 @immutable
 class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   const AppThemeTokens({
     required this.visualTheme,
     required this.brightness,
     required this.background,
-    required this.surface,
-    required this.surfaceElevated,
-    required this.surfaceSubtle,
+    required this.primarySurface,
+    required this.secondarySurface,
+    required this.paperSurface,
+    required this.raisedSurface,
+    required this.recessedSurface,
     required this.textPrimary,
     required this.textSecondary,
     required this.textDisabled,
     required this.border,
+    required this.borderStrong,
     required this.divider,
     required this.accent,
     required this.accentForeground,
+    required this.secondaryAccent,
     required this.success,
     required this.warning,
     required this.danger,
@@ -28,8 +33,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     required this.draw,
     required this.focus,
     required this.overlay,
-    required this.shadowSoft,
-    required this.shadowStrong,
+    required this.shadowAmbient,
+    required this.shadowKey,
+    required this.highlightEdge,
+    required this.elevationFlat,
+    required this.elevationRaised,
+    required this.elevationFloating,
     required this.radiusXs,
     required this.radiusSm,
     required this.radiusMd,
@@ -44,15 +53,15 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     required this.space7,
     required this.space8,
     required this.borderWidth,
-    required this.chunkyDepth,
-    required this.heroStart,
-    required this.heroEnd,
+    required this.buttonDepth,
+    required this.paperGrainOpacity,
     required this.displayStyle,
     required this.headlineStyle,
     required this.titleStyle,
     required this.bodyStyle,
     required this.labelStyle,
     required this.captionStyle,
+    required this.codeDisplayStyle,
     required this.fastDuration,
     required this.normalDuration,
     required this.expressiveDuration,
@@ -63,24 +72,38 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final AppVisualTheme visualTheme;
   final Brightness brightness;
 
-  // Surface & canvas
+  // Material surfaces
   final Color background;
-  final Color surface;
-  final Color surfaceElevated;
-  final Color surfaceSubtle;
+  final Color primarySurface;
+  final Color secondarySurface;
+  final Color paperSurface;
+  final Color raisedSurface;
+  final Color recessedSurface;
 
-  // Text
+  // Compatibility aliases for existing feature screens
+  Color get surface => primarySurface;
+  Color get surfaceElevated => raisedSurface;
+  Color get surfaceSubtle => recessedSurface;
+  Color get shadowSoft => shadowAmbient;
+  Color get shadowStrong => shadowKey;
+  double get chunkyDepth => buttonDepth;
+  Color get heroStart => paperSurface;
+  Color get heroEnd => secondarySurface;
+
+  // Ink & text
   final Color textPrimary;
   final Color textSecondary;
   final Color textDisabled;
 
-  // Strokes
+  // Borders & hairlines
   final Color border;
+  final Color borderStrong;
   final Color divider;
 
-  // Brand & interactive
+  // Brand & accents
   final Color accent;
   final Color accentForeground;
+  final Color secondaryAccent;
 
   // Semantic feedback
   final Color success;
@@ -94,13 +117,20 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final Color win;
   final Color draw;
 
-  // Focus & overlays
+  // Focus & modal scrim
   final Color focus;
   final Color overlay;
 
-  // Shadows
-  final Color shadowSoft;
-  final Color shadowStrong;
+  // Physical depth & lighting
+  final Color shadowAmbient;
+  final Color shadowKey;
+  final Color highlightEdge;
+  final double elevationFlat;
+  final double elevationRaised;
+  final double elevationFloating;
+  final double borderWidth;
+  final double buttonDepth;
+  final double paperGrainOpacity;
 
   // Radii
   final double radiusXs;
@@ -119,12 +149,6 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final double space7;
   final double space8;
 
-  // Theme-specific structural modifiers
-  final double borderWidth;
-  final double chunkyDepth;
-  final Color heroStart;
-  final Color heroEnd;
-
   // Typography roles
   final TextStyle displayStyle;
   final TextStyle headlineStyle;
@@ -132,6 +156,7 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final TextStyle bodyStyle;
   final TextStyle labelStyle;
   final TextStyle captionStyle;
+  final TextStyle codeDisplayStyle;
 
   // Motion
   final Duration fastDuration;
@@ -161,16 +186,20 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     AppVisualTheme? visualTheme,
     Brightness? brightness,
     Color? background,
-    Color? surface,
-    Color? surfaceElevated,
-    Color? surfaceSubtle,
+    Color? primarySurface,
+    Color? secondarySurface,
+    Color? paperSurface,
+    Color? raisedSurface,
+    Color? recessedSurface,
     Color? textPrimary,
     Color? textSecondary,
     Color? textDisabled,
     Color? border,
+    Color? borderStrong,
     Color? divider,
     Color? accent,
     Color? accentForeground,
+    Color? secondaryAccent,
     Color? success,
     Color? warning,
     Color? danger,
@@ -181,8 +210,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     Color? draw,
     Color? focus,
     Color? overlay,
-    Color? shadowSoft,
-    Color? shadowStrong,
+    Color? shadowAmbient,
+    Color? shadowKey,
+    Color? highlightEdge,
+    double? elevationFlat,
+    double? elevationRaised,
+    double? elevationFloating,
     double? radiusXs,
     double? radiusSm,
     double? radiusMd,
@@ -197,15 +230,15 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     double? space7,
     double? space8,
     double? borderWidth,
-    double? chunkyDepth,
-    Color? heroStart,
-    Color? heroEnd,
+    double? buttonDepth,
+    double? paperGrainOpacity,
     TextStyle? displayStyle,
     TextStyle? headlineStyle,
     TextStyle? titleStyle,
     TextStyle? bodyStyle,
     TextStyle? labelStyle,
     TextStyle? captionStyle,
+    TextStyle? codeDisplayStyle,
     Duration? fastDuration,
     Duration? normalDuration,
     Duration? expressiveDuration,
@@ -216,16 +249,20 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       visualTheme: visualTheme ?? this.visualTheme,
       brightness: brightness ?? this.brightness,
       background: background ?? this.background,
-      surface: surface ?? this.surface,
-      surfaceElevated: surfaceElevated ?? this.surfaceElevated,
-      surfaceSubtle: surfaceSubtle ?? this.surfaceSubtle,
+      primarySurface: primarySurface ?? this.primarySurface,
+      secondarySurface: secondarySurface ?? this.secondarySurface,
+      paperSurface: paperSurface ?? this.paperSurface,
+      raisedSurface: raisedSurface ?? this.raisedSurface,
+      recessedSurface: recessedSurface ?? this.recessedSurface,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textDisabled: textDisabled ?? this.textDisabled,
       border: border ?? this.border,
+      borderStrong: borderStrong ?? this.borderStrong,
       divider: divider ?? this.divider,
       accent: accent ?? this.accent,
       accentForeground: accentForeground ?? this.accentForeground,
+      secondaryAccent: secondaryAccent ?? this.secondaryAccent,
       success: success ?? this.success,
       warning: warning ?? this.warning,
       danger: danger ?? this.danger,
@@ -236,8 +273,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       draw: draw ?? this.draw,
       focus: focus ?? this.focus,
       overlay: overlay ?? this.overlay,
-      shadowSoft: shadowSoft ?? this.shadowSoft,
-      shadowStrong: shadowStrong ?? this.shadowStrong,
+      shadowAmbient: shadowAmbient ?? this.shadowAmbient,
+      shadowKey: shadowKey ?? this.shadowKey,
+      highlightEdge: highlightEdge ?? this.highlightEdge,
+      elevationFlat: elevationFlat ?? this.elevationFlat,
+      elevationRaised: elevationRaised ?? this.elevationRaised,
+      elevationFloating: elevationFloating ?? this.elevationFloating,
       radiusXs: radiusXs ?? this.radiusXs,
       radiusSm: radiusSm ?? this.radiusSm,
       radiusMd: radiusMd ?? this.radiusMd,
@@ -252,15 +293,15 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       space7: space7 ?? this.space7,
       space8: space8 ?? this.space8,
       borderWidth: borderWidth ?? this.borderWidth,
-      chunkyDepth: chunkyDepth ?? this.chunkyDepth,
-      heroStart: heroStart ?? this.heroStart,
-      heroEnd: heroEnd ?? this.heroEnd,
+      buttonDepth: buttonDepth ?? this.buttonDepth,
+      paperGrainOpacity: paperGrainOpacity ?? this.paperGrainOpacity,
       displayStyle: displayStyle ?? this.displayStyle,
       headlineStyle: headlineStyle ?? this.headlineStyle,
       titleStyle: titleStyle ?? this.titleStyle,
       bodyStyle: bodyStyle ?? this.bodyStyle,
       labelStyle: labelStyle ?? this.labelStyle,
       captionStyle: captionStyle ?? this.captionStyle,
+      codeDisplayStyle: codeDisplayStyle ?? this.codeDisplayStyle,
       fastDuration: fastDuration ?? this.fastDuration,
       normalDuration: normalDuration ?? this.normalDuration,
       expressiveDuration: expressiveDuration ?? this.expressiveDuration,
@@ -276,13 +317,20 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       visualTheme: t < 0.5 ? visualTheme : other.visualTheme,
       brightness: t < 0.5 ? brightness : other.brightness,
       background: Color.lerp(background, other.background, t)!,
-      surface: Color.lerp(surface, other.surface, t)!,
-      surfaceElevated: Color.lerp(surfaceElevated, other.surfaceElevated, t)!,
-      surfaceSubtle: Color.lerp(surfaceSubtle, other.surfaceSubtle, t)!,
+      primarySurface: Color.lerp(primarySurface, other.primarySurface, t)!,
+      secondarySurface: Color.lerp(
+        secondarySurface,
+        other.secondarySurface,
+        t,
+      )!,
+      paperSurface: Color.lerp(paperSurface, other.paperSurface, t)!,
+      raisedSurface: Color.lerp(raisedSurface, other.raisedSurface, t)!,
+      recessedSurface: Color.lerp(recessedSurface, other.recessedSurface, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
       border: Color.lerp(border, other.border, t)!,
+      borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
       divider: Color.lerp(divider, other.divider, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       accentForeground: Color.lerp(
@@ -290,6 +338,7 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
         other.accentForeground,
         t,
       )!,
+      secondaryAccent: Color.lerp(secondaryAccent, other.secondaryAccent, t)!,
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
@@ -300,8 +349,14 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       draw: Color.lerp(draw, other.draw, t)!,
       focus: Color.lerp(focus, other.focus, t)!,
       overlay: Color.lerp(overlay, other.overlay, t)!,
-      shadowSoft: Color.lerp(shadowSoft, other.shadowSoft, t)!,
-      shadowStrong: Color.lerp(shadowStrong, other.shadowStrong, t)!,
+      shadowAmbient: Color.lerp(shadowAmbient, other.shadowAmbient, t)!,
+      shadowKey: Color.lerp(shadowKey, other.shadowKey, t)!,
+      highlightEdge: Color.lerp(highlightEdge, other.highlightEdge, t)!,
+      elevationFlat: elevationFlat + (other.elevationFlat - elevationFlat) * t,
+      elevationRaised:
+          elevationRaised + (other.elevationRaised - elevationRaised) * t,
+      elevationFloating:
+          elevationFloating + (other.elevationFloating - elevationFloating) * t,
       radiusXs: radiusXs + (other.radiusXs - radiusXs) * t,
       radiusSm: radiusSm + (other.radiusSm - radiusSm) * t,
       radiusMd: radiusMd + (other.radiusMd - radiusMd) * t,
@@ -316,15 +371,20 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       space7: space7,
       space8: space8,
       borderWidth: borderWidth + (other.borderWidth - borderWidth) * t,
-      chunkyDepth: chunkyDepth + (other.chunkyDepth - chunkyDepth) * t,
-      heroStart: Color.lerp(heroStart, other.heroStart, t)!,
-      heroEnd: Color.lerp(heroEnd, other.heroEnd, t)!,
+      buttonDepth: buttonDepth + (other.buttonDepth - buttonDepth) * t,
+      paperGrainOpacity:
+          paperGrainOpacity + (other.paperGrainOpacity - paperGrainOpacity) * t,
       displayStyle: TextStyle.lerp(displayStyle, other.displayStyle, t)!,
       headlineStyle: TextStyle.lerp(headlineStyle, other.headlineStyle, t)!,
       titleStyle: TextStyle.lerp(titleStyle, other.titleStyle, t)!,
       bodyStyle: TextStyle.lerp(bodyStyle, other.bodyStyle, t)!,
       labelStyle: TextStyle.lerp(labelStyle, other.labelStyle, t)!,
       captionStyle: TextStyle.lerp(captionStyle, other.captionStyle, t)!,
+      codeDisplayStyle: TextStyle.lerp(
+        codeDisplayStyle,
+        other.codeDisplayStyle,
+        t,
+      )!,
       fastDuration: t < 0.5 ? fastDuration : other.fastDuration,
       normalDuration: t < 0.5 ? normalDuration : other.normalDuration,
       expressiveDuration: t < 0.5

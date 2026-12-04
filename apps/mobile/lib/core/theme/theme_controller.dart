@@ -6,7 +6,7 @@ import 'app_theme_models.dart';
 @immutable
 class ThemeSettingsState {
   const ThemeSettingsState({
-    this.visualTheme = AppVisualTheme.minimalist,
+    this.visualTheme = AppVisualTheme.ivoryEditorial,
     this.appearance = AppAppearance.system,
     this.hapticsEnabled = true,
     this.soundEnabled = false,

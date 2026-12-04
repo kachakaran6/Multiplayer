@@ -43,7 +43,7 @@ class _AppButtonState extends State<AppButton> {
   @override
   Widget build(BuildContext context) {
     final t = AppThemeTokens.of(context);
-    final isChunky = t.visualTheme == AppVisualTheme.chunky3d;
+    final isChunky = t.visualTheme == AppVisualTheme.softClay;
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     final double minHeight = switch (widget.size) {

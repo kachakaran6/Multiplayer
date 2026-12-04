@@ -13,6 +13,8 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | P6 Profile/stats/history | Done | [P6_PROFILE_STATS_HISTORY.md](reports/P6_PROFILE_STATS_HISTORY.md), 20/20 API unit + 7/7 E2E, 19/19 Flutter tests | None |
 | P7 Rankings | Done | [P7_RANKINGS.md](reports/P7_RANKINGS.md), 9 API unit suites + 6 E2E suites, 20/20 Flutter tests | None |
 | P8 Release/deployment | Done (local gates) | [P8_RELEASE_READINESS.md](reports/P8_RELEASE_READINESS.md), 9 API unit + 7 E2E/load suites, 26/26 Flutter tests, release APK built | Docker daemon boot, Coolify staging, real SMTP, physical device QA require external infra/hardware |
+| Redesign P1 Audit & Proposal | Done | [REDESIGN_P1_AUDIT_PROPOSAL.md](reports/REDESIGN_P1_AUDIT_PROPOSAL.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | None |
+| Redesign P2 Theme Tokens & Materials | Done | [REDESIGN_P2_THEME_TOKENS.md](reports/REDESIGN_P2_THEME_TOKENS.md), `flutter analyze` (0 issues), 26/26 Flutter tests + 12 goldens | None |
 
 ## Current known issues
 - `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.

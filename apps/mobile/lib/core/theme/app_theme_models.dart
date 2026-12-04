@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 
 enum AppVisualTheme {
-  minimalist(
-    id: 'minimalist',
-    label: 'Minimalist',
-    description: 'Calm, crisp surfaces with restrained contrast',
+  ivoryEditorial(
+    id: 'ivory_editorial',
+    label: 'Ivory Editorial',
+    description: 'Warm ivory stationery, crisp ink, and muted terracotta',
   ),
-  chunky3d(
-    id: 'chunky3d',
-    label: 'Chunky 3D',
-    description: 'Tactile, layered controls with physical depth',
+  graphitePress(
+    id: 'graphite_press',
+    label: 'Graphite Press',
+    description: 'Deep letterpress graphite, carbon slate, and brass accents',
   ),
-  aurora(
-    id: 'aurora',
-    label: 'Aurora',
-    description: 'Atmospheric midnight and mist with luminous edges',
+  softClay(
+    id: 'soft_clay',
+    label: 'Soft Clay',
+    description: 'Sun-warmed stone, sculpted clay surfaces, and tactile depth',
   );
 
   const AppVisualTheme({
@@ -28,10 +28,19 @@ enum AppVisualTheme {
   final String description;
 
   static AppVisualTheme fromId(String? value) {
-    return AppVisualTheme.values.firstWhere(
-      (item) => item.id == value,
-      orElse: () => AppVisualTheme.minimalist,
-    );
+    switch (value) {
+      case 'ivory_editorial':
+      case 'minimalist':
+        return AppVisualTheme.ivoryEditorial;
+      case 'graphite_press':
+      case 'aurora':
+        return AppVisualTheme.graphitePress;
+      case 'soft_clay':
+      case 'chunky3d':
+        return AppVisualTheme.softClay;
+      default:
+        return AppVisualTheme.ivoryEditorial;
+    }
   }
 }
 

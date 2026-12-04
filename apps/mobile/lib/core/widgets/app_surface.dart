@@ -26,8 +26,8 @@ class AppSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppThemeTokens.of(context);
     final radius = borderRadius ?? t.radiusMd;
-    final isChunky = t.visualTheme == AppVisualTheme.chunky3d;
-    final isAurora = t.visualTheme == AppVisualTheme.aurora;
+    final isChunky = t.visualTheme == AppVisualTheme.softClay;
+    final isAurora = t.visualTheme == AppVisualTheme.graphitePress;
 
     final Color bg = switch (variant) {
       AppSurfaceVariant.standard => t.surface,
