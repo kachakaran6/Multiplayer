@@ -6,6 +6,8 @@ import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/leaderboard/presentation/leaderboard_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/rooms/presentation/qr_scanner_screen.dart';
+import '../../features/rooms/presentation/waiting_room_screen.dart';
 import '../../features/settings/presentation/component_gallery_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 
@@ -19,6 +21,9 @@ class AppRoutes {
   static const String gallery = '/gallery';
   static const String signIn = '/auth/sign-in';
   static const String otpVerify = '/auth/verify';
+  static const String roomBase = '/room';
+  static const String scanQr = '/scan';
+  static const String gameBase = '/game';
 }
 
 GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
@@ -71,6 +76,20 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
       GoRoute(
         path: AppRoutes.otpVerify,
         builder: (context, state) => const OtpVerifyScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.roomBase}/:code',
+        builder: (context, state) =>
+            WaitingRoomScreen(roomCode: state.pathParameters['code'] ?? ''),
+      ),
+      GoRoute(
+        path: AppRoutes.scanQr,
+        builder: (context, state) => const QrScannerScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.gameBase}/:code',
+        builder: (context, state) =>
+            WaitingRoomScreen(roomCode: state.pathParameters['code'] ?? ''),
       ),
     ],
   );

@@ -10,9 +10,11 @@ import { AppLoggerService } from './common/logger/app-logger.service';
 import { loadEnvConfig } from './config/env.config';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { GamesModule } from './modules/games/games.module';
 import { GuestsModule } from './modules/guests/guests.module';
 import { HealthModule } from './modules/health/health.module';
 import { MailModule } from './modules/mail/mail.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -31,9 +33,11 @@ import { UsersModule } from './modules/users/users.module';
     DatabaseModule,
     MailModule,
     HealthModule,
+    GamesModule,
     GuestsModule,
     AuthModule,
     UsersModule,
+    RoomsModule,
   ],
   providers: [
     AppLoggerService,

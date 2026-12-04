@@ -230,4 +230,168 @@ export class InMemoryPrismaService {
       return { count };
     },
   };
+
+  gameDefinition = {
+    findMany: async ({ where }: { where?: Record<string, unknown> }) => {
+      return Object.values(this.gameDefinitions).filter((g) => this.matchesWhere(g, where));
+    },
+    findUnique: async ({ where }: { where: { key: string } }) => {
+      return this.gameDefinitions[where.key] ?? null;
+    },
+    upsert: async ({
+      where,
+      update,
+      create,
+    }: {
+      where: { key: string };
+      update: Record<string, unknown>;
+      create: Record<string, unknown>;
+    }) => {
+      const existing = this.gameDefinitions[where.key];
+      if (existing) {
+        const next = this.applyData(existing, update);
+        this.gameDefinitions[where.key] = next;
+        return next;
+      }
+      this.gameDefinitions[where.key] = { ...create };
+      return this.gameDefinitions[where.key];
+    },
+  };
+
+  private hydrateRoom(row: Record<string, unknown>, include?: Record<string, unknown>) {
+    if (!include) return row;
+    const copy: Record<string, unknown> = { ...row };
+    if (include.hostUser) {
+      copy.hostUser = row.hostUserId ? (this.users[String(row.hostUserId)] ?? null) : null;
+    }
+    if (include.hostGuest) {
+      copy.hostGuest = row.hostGuestId
+        ? (this.guestIdentities[String(row.hostGuestId)] ?? null)
+        : null;
+    }
+    if (include.matches) {
+      const all = Object.values(this.matches).filter((m) => m.roomId === row.id);
+      copy.matches = this.sortRows(all, { startedAt: 'desc' });
+    }
+    return copy;
+  }
+
+  room = {
+    findUnique: async ({
+      where,
+      include,
+    }: {
+      where: { id?: string; codeHash?: string };
+      include?: Record<string, unknown>;
+    }) => {
+      const row = where.id
+        ? (this.rooms[where.id] ?? null)
+        : (Object.values(this.rooms).find((r) => r.codeHash === where.codeHash) ?? null);
+      if (!row) return null;
+      return this.hydrateRoom(row, include);
+    },
+    create: async ({
+      data,
+      include,
+    }: {
+      data: Record<string, unknown>;
+      include?: Record<string, unknown>;
+    }) => {
+      const id = String(data.id ?? randomUUID());
+      const now = new Date();
+      const row: Record<string, unknown> = {
+        id,
+        guestUserId: null,
+        guestGuestId: null,
+        createdAt: now,
+        updatedAt: now,
+        ...data,
+      };
+      this.rooms[id] = row;
+      return this.hydrateRoom(row, include);
+    },
+    update: async ({
+      where,
+      data,
+      include,
+    }: {
+      where: { id: string };
+      data: Record<string, unknown>;
+      include?: Record<string, unknown>;
+    }) => {
+      const existing = this.rooms[where.id];
+      if (!existing) throw new Error('Room not found');
+      const next = this.applyData({ ...existing, updatedAt: new Date() }, data);
+      this.rooms[where.id] = next;
+      return this.hydrateRoom(next, include);
+    },
+    updateMany: async ({
+      where,
+      data,
+    }: {
+      where: Record<string, unknown>;
+      data: Record<string, unknown>;
+    }) => {
+      let count = 0;
+      for (const [id, row] of Object.entries(this.rooms)) {
+        if (this.matchesWhere(row, where)) {
+          this.rooms[id] = this.applyData({ ...row, updatedAt: new Date() }, data);
+          count++;
+        }
+      }
+      return { count };
+    },
+  };
+
+  match = {
+    findUnique: async ({ where }: { where: { id: string } }) => {
+      return this.matches[where.id] ?? null;
+    },
+    findMany: async ({
+      where,
+      orderBy,
+    }: {
+      where?: Record<string, unknown>;
+      orderBy?: Record<string, 'asc' | 'desc'>;
+    }) => {
+      const rows = Object.values(this.matches).filter((m) => this.matchesWhere(m, where));
+      return this.sortRows(rows, orderBy);
+    },
+    create: async ({ data }: { data: Record<string, unknown> }) => {
+      const id = String(data.id ?? randomUUID());
+      const row = {
+        id,
+        startedAt: new Date(),
+        completedAt: null,
+        winnerUserId: null,
+        result: null,
+        ...data,
+      };
+      this.matches[id] = row;
+      return row;
+    },
+    update: async ({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
+      const existing = this.matches[where.id];
+      if (!existing) throw new Error('Match not found');
+      const next = this.applyData(existing, data);
+      this.matches[where.id] = next;
+      return next;
+    },
+    updateMany: async ({
+      where,
+      data,
+    }: {
+      where: Record<string, unknown>;
+      data: Record<string, unknown>;
+    }) => {
+      let count = 0;
+      for (const [id, row] of Object.entries(this.matches)) {
+        if (this.matchesWhere(row, where)) {
+          this.matches[id] = this.applyData(row, data);
+          count++;
+        }
+      }
+      return { count };
+    },
+  };
 }

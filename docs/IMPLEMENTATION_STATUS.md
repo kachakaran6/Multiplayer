@@ -7,8 +7,8 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | P0 Repository audit | Done | [P0_REPO_AUDIT.md](reports/P0_REPO_AUDIT.md), [ADR.md](ADR.md) | None |
 | P1 Foundation/design system | Done | [P1_FOUNDATION_DESIGN_SYSTEM.md](reports/P1_FOUNDATION_DESIGN_SYSTEM.md), 10/10 Flutter tests, 6/6 API tests | None |
 | P2 Guest/auth/OTP | Done | [P2_GUEST_AND_OTP_AUTH.md](reports/P2_GUEST_AND_OTP_AUTH.md), 12/12 API unit + 4/4 e2e, 11/11 Flutter tests | Real SMTP staging test requires operator creds |
-| P3 Rooms/code/QR | In progress | | |
-| P4 Realtime Tic Tac Toe | Not started | | |
+| P3 Rooms/code/QR | Done | [P3_ROOMS_CODE_QR.md](reports/P3_ROOMS_CODE_QR.md), API + race + E2E + 14/14 Flutter tests | Physical 2-device QA requires hardware |
+| P4 Realtime Tic Tac Toe | In progress | | |
 | P5 Results/reconnect polish | Not started | | |
 | P6 Profile/stats/history | Not started | | |
 | P7 Rankings | Not started | | |
@@ -17,7 +17,7 @@ Update this file after each phase. Do not pre-mark phases as complete.
 ## Current known issues
 - `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.
 - Docker daemon is currently stopped locally; PostgreSQL 18 Windows service is installed/running on port 5433.
-- Real SMTP staging test awaits operator SMTP credentials.
+- Real SMTP staging test and two-physical-device QA require operator credentials/devices.
 
 ## Decisions / ADR index
 - [2026-12-04] [ADR-001](ADR.md#adr-001-repository-layout-monorepo-with-clean-app-boundaries): Monorepo layout (`apps/mobile`, `apps/api`, `packages/contracts`, `infra/`).

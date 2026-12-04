@@ -6,14 +6,32 @@ import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../rooms/presentation/join_code_sheet.dart';
+import '../../rooms/presentation/room_controller.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
+
+  Future<void> _createRoom(BuildContext context, WidgetRef ref) async {
+    final room = await ref.read(roomControllerProvider.notifier).createRoom();
+    if (!context.mounted) return;
+    if (room != null) {
+      context.push('${AppRoutes.roomBase}/${room.code}');
+    } else {
+      final err = ref.read(roomControllerProvider).errorMessage;
+      AppToast.show(
+        context,
+        message: err ?? 'Could not create a room. Please try again.',
+        isError: true,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppThemeTokens.of(context);
     final auth = ref.watch(authControllerProvider);
+    final roomFlow = ref.watch(roomControllerProvider);
     final identity = auth.identity;
 
     return CustomScrollView(
@@ -100,13 +118,10 @@ class HomeScreen extends ConsumerWidget {
                 subtitle:
                     'Create a private room and share your code or QR to start in seconds.',
                 playerCountLabel: '2 players • Real-time',
-                badgeText: 'Online',
-                onPlay: () {
-                  AppToast.show(
-                    context,
-                    message: 'Room creation will be wired in Phase 3.',
-                  );
-                },
+                badgeText: roomFlow.isLoading ? 'Creating…' : 'Online',
+                onPlay: roomFlow.isLoading
+                    ? () {}
+                    : () => _createRoom(context, ref),
               ),
               SizedBox(height: t.space3),
               Row(
@@ -116,7 +131,7 @@ class HomeScreen extends ConsumerWidget {
                       label: 'Join with code',
                       variant: AppButtonVariant.secondary,
                       leadingIcon: Icons.tag_rounded,
-                      onPressed: () => _showJoinCodePreview(context),
+                      onPressed: () => showJoinCodeSheet(context, ref),
                     ),
                   ),
                   SizedBox(width: t.space3),
@@ -125,12 +140,7 @@ class HomeScreen extends ConsumerWidget {
                       label: 'Scan QR code',
                       variant: AppButtonVariant.secondary,
                       leadingIcon: Icons.qr_code_scanner_rounded,
-                      onPressed: () {
-                        AppToast.show(
-                          context,
-                          message: 'QR scanning will be enabled in Phase 3.',
-                        );
-                      },
+                      onPressed: () => context.push(AppRoutes.scanQr),
                     ),
                   ),
                 ],
@@ -195,31 +205,5 @@ class HomeScreen extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  void _showJoinCodePreview(BuildContext context) {
-    final controller = TextEditingController();
-    showAppBottomSheet<void>(
-      context: context,
-      title: 'Join with code',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppCodeInput(controller: controller),
-          const SizedBox(height: 16),
-          AppButton(
-            label: 'Join room',
-            expanded: true,
-            onPressed: () {
-              Navigator.of(context).pop();
-              AppToast.show(
-                context,
-                message: 'Room join service activates in Phase 3.',
-              );
-            },
-          ),
-        ],
-      ),
-    ).whenComplete(controller.dispose);
   }
 }
