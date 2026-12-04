@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/audio/feedback_service.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/theme/paper_material.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../results/presentation/match_result_panel.dart';
+import '../../rooms/domain/room_models.dart';
 import '../../rooms/presentation/room_controller.dart';
 import '../domain/game_models.dart';
 import 'game_controller.dart';
@@ -100,47 +102,60 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             ),
           ],
         ),
-        body: SafeArea(
-          child: game.isLoading && match == null
-              ? Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(t.space4),
-                    child: const AppStatePanel(
-                      kind: AppFeedbackKind.loading,
-                      title: 'Connecting to match…',
-                      message: 'Syncing canonical board state.',
+        body: PaperGrainOverlay(
+          child: SafeArea(
+            child: game.isLoading && match == null
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(t.space4),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: const AppStatePanel(
+                          kind: AppFeedbackKind.loading,
+                          title: 'Connecting to match…',
+                          message: 'Syncing canonical board state.',
+                        ),
+                      ),
+                    ),
+                  )
+                : match == null
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(t.space4),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: AppStatePanel(
+                          kind: AppFeedbackKind.offline,
+                          title: 'Could not load match',
+                          message:
+                              game.errorMessage ??
+                              "Couldn't reconnect yet. Check your internet and try again.",
+                          actionLabel: 'Retry',
+                          onAction: () => ref
+                              .read(gameControllerProvider.notifier)
+                              .enterRoom(widget.roomCode),
+                        ),
+                      ),
+                    ),
+                  )
+                : Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: _buildMatchBody(
+                        context,
+                        ref,
+                        t,
+                        game,
+                        match,
+                        myIdentity.id,
+                        myIdentity.isGuest,
+                        myMark,
+                        themeSettings.hapticsEnabled,
+                        themeSettings.soundEnabled,
+                      ),
                     ),
                   ),
-                )
-              : match == null
-              ? Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(t.space4),
-                    child: AppStatePanel(
-                      kind: AppFeedbackKind.offline,
-                      title: 'Could not load match',
-                      message:
-                          game.errorMessage ??
-                          "Couldn't reconnect yet. Check your internet and try again.",
-                      actionLabel: 'Retry',
-                      onAction: () => ref
-                          .read(gameControllerProvider.notifier)
-                          .enterRoom(widget.roomCode),
-                    ),
-                  ),
-                )
-              : _buildMatchBody(
-                  context,
-                  ref,
-                  t,
-                  game,
-                  match,
-                  myIdentity.id,
-                  myIdentity.isGuest,
-                  myMark,
-                  themeSettings.hapticsEnabled,
-                  themeSettings.soundEnabled,
-                ),
+          ),
         ),
       ),
     );
@@ -161,14 +176,16 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final playerX = match.playerForSeat('X');
     final playerO = match.playerForSeat('O');
     final activePlayer = match.nextTurn == BoardMark.x ? playerX : playerO;
-    final isMyTurn = !match.isCompleted && myMark == match.nextTurn;
+    final bool matchCancelled = game.room?.status == RoomStatus.cancelled;
+    final bool isFinished = match.isCompleted || matchCancelled;
+    final isMyTurn = !isFinished && myMark == match.nextTurn;
 
     return ListView(
       padding: EdgeInsets.all(t.space4),
       children: [
         if (game.connectionStatus != ConnectionStatus.connected) ...[
           AppSurface(
-            variant: AppSurfaceVariant.subtle,
+            variant: AppSurfaceVariant.recessed,
             borderColor: game.connectionStatus == ConnectionStatus.offline
                 ? t.danger
                 : t.warning,
@@ -209,18 +226,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           ),
           SizedBox(height: t.space3),
         ],
-        if (game.opponentDisconnected && !match.isCompleted) ...[
+        if (game.opponentDisconnected && !isFinished) ...[
           AppSurface(
-            variant: AppSurfaceVariant.subtle,
+            variant: AppSurfaceVariant.recessed,
             borderColor: t.warning,
             padding: EdgeInsets.all(t.space3),
             child: Row(
               children: [
-                Icon(Icons.sync_rounded, color: t.warning, size: 18),
+                Icon(Icons.link_off_rounded, color: t.warning, size: 18),
                 SizedBox(width: t.space2),
                 Expanded(
                   child: Text(
-                    'Opponent connection interrupted. Waiting for them to reconnect…',
+                    'Opponent disconnected. Waiting for them to rejoin…',
                     style: t.captionStyle.copyWith(color: t.textPrimary),
                   ),
                 ),
@@ -229,39 +246,35 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           ),
           SizedBox(height: t.space3),
         ],
-        AppSurface(
-          padding: EdgeInsets.all(t.space3),
-          child: Column(
-            children: [
-              PlayerIdentityRow(
-                displayName: playerX?.displayName ?? 'Player X',
-                subtitle: playerX?.actorId == myId ? 'You' : 'Opponent',
-                markLabel: 'X',
-                markColor: t.playerX,
-                isGuest: playerX?.isGuest ?? true,
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: t.space2),
-                child: const Divider(),
-              ),
-              PlayerIdentityRow(
-                displayName: playerO?.displayName ?? 'Player O',
-                subtitle: playerO?.actorId == myId ? 'You' : 'Opponent',
-                markLabel: 'O',
-                markColor: t.playerO,
-                isGuest: playerO?.isGuest ?? true,
-              ),
-            ],
-          ),
+        Column(
+          children: [
+            PlayerIdentityRow(
+              displayName: playerX?.displayName ?? 'Player X',
+              subtitle: playerX?.actorId == myId ? 'You' : 'Opponent',
+              markLabel: 'X',
+              markColor: t.playerX,
+              isGuest: playerX?.isGuest ?? true,
+            ),
+            const EditorialRule(spacing: 8),
+            PlayerIdentityRow(
+              displayName: playerO?.displayName ?? 'Player O',
+              subtitle: playerO?.actorId == myId ? 'You' : 'Opponent',
+              markLabel: 'O',
+              markColor: t.playerO,
+              isGuest: playerO?.isGuest ?? true,
+            ),
+          ],
         ),
         SizedBox(height: t.space3),
-        if (match.isCompleted)
+        if (isFinished)
           MatchResultPanel(
             match: match,
             myMark: myMark,
             isGuest: isGuest,
             rematchRequestedByMe: game.rematchRequestedByMe,
             rematchRequestedByOpponent: game.rematchRequestedByOpponent,
+            opponentDisconnected: game.opponentDisconnected,
+            matchCancelled: matchCancelled,
             onRematch: () =>
                 ref.read(gameControllerProvider.notifier).requestRematch(),
             onNewRoom: () async {
@@ -295,7 +308,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         SizedBox(height: t.space4),
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: const BoxConstraints(maxWidth: 400),
             child: TicTacToeBoard(
               cells: match.board,
               winningLine: match.winningLine,

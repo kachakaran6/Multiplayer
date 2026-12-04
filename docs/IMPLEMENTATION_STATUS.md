@@ -18,6 +18,7 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | Redesign P3 Shared Components & 3D Buttons | Done | [REDESIGN_P3_COMPONENTS.md](reports/REDESIGN_P3_COMPONENTS.md), `flutter analyze` (0 issues), 27/27 Flutter tests | None |
 | Redesign P4 Auth & Onboarding | Done | [REDESIGN_P4_AUTH_ONBOARDING.md](reports/REDESIGN_P4_AUTH_ONBOARDING.md), `flutter analyze` (0 issues), 29/29 Flutter tests | None |
 | Redesign P5 Home, Lobby, Code & QR | Done | [REDESIGN_P5_HOME_LOBBY.md](reports/REDESIGN_P5_HOME_LOBBY.md), `flutter analyze` (0 issues), 29/29 Flutter tests + updated home goldens | None |
+| Redesign P6 Game Board & Results | Done | [REDESIGN_P6_GAME_RESULTS.md](reports/REDESIGN_P6_GAME_RESULTS.md), `flutter analyze` (0 issues), 30/30 Flutter tests + updated game goldens | None |
 
 ## Current known issues
 - `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.

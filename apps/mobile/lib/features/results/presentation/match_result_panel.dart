@@ -16,6 +16,8 @@ class MatchResultPanel extends StatelessWidget {
     required this.onHome,
     this.onCreateAccount,
     this.onViewStats,
+    this.opponentDisconnected = false,
+    this.matchCancelled = false,
   });
 
   final TicTacToeMatch match;
@@ -28,6 +30,8 @@ class MatchResultPanel extends StatelessWidget {
   final VoidCallback onHome;
   final VoidCallback? onCreateAccount;
   final VoidCallback? onViewStats;
+  final bool opponentDisconnected;
+  final bool matchCancelled;
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +41,17 @@ class MatchResultPanel extends StatelessWidget {
         (match.outcome == MatchOutcome.oWin && myMark == BoardMark.o);
     final bool isDraw = match.outcome == MatchOutcome.draw;
 
-    final String title = isDraw
+    final String title = matchCancelled
+        ? 'Match cancelled'
+        : opponentDisconnected && match.outcome == MatchOutcome.none
+        ? 'Opponent disconnected'
+        : isDraw
         ? "It's a draw"
         : (didIWin ? 'You won' : 'You lost');
     final String modeLabel = match.isRanked ? 'Ranked match' : 'Casual match';
-    final String subtitle = '$modeLabel • ${match.version} moves';
+    final String subtitle = matchCancelled
+        ? 'This match was cancelled before completion.'
+        : '$modeLabel • ${match.version} moves';
 
     return Semantics(
       liveRegion: true,
@@ -51,23 +61,27 @@ class MatchResultPanel extends StatelessWidget {
           ResultBanner(
             title: title,
             subtitle: subtitle,
-            isWin: didIWin,
-            isDraw: isDraw,
+            isWin: didIWin && !matchCancelled,
+            isDraw: isDraw && !matchCancelled,
+            isCancelled: matchCancelled,
           ),
           SizedBox(height: t.space3),
-          AppButton(
-            label: rematchRequestedByMe
-                ? 'Waiting for opponent…'
-                : (rematchRequestedByOpponent
-                      ? 'Accept rematch'
-                      : 'Play again'),
-            leadingIcon: rematchRequestedByMe ? null : Icons.replay_rounded,
-            isLoading: rematchRequestedByMe,
-            expanded: true,
-            size: AppButtonSize.lg,
-            onPressed: rematchRequestedByMe ? null : onRematch,
-          ),
-          SizedBox(height: t.space3),
+          if (!matchCancelled) ...[
+            AppButton(
+              label: rematchRequestedByMe
+                  ? 'Waiting for opponent…'
+                  : (rematchRequestedByOpponent
+                        ? 'Accept rematch'
+                        : 'Play again'),
+              variant: AppButtonVariant.gameAction,
+              leadingIcon: rematchRequestedByMe ? null : Icons.replay_rounded,
+              isLoading: rematchRequestedByMe,
+              expanded: true,
+              size: AppButtonSize.lg,
+              onPressed: rematchRequestedByMe ? null : onRematch,
+            ),
+            SizedBox(height: t.space3),
+          ],
           Row(
             children: [
               Expanded(
@@ -81,7 +95,7 @@ class MatchResultPanel extends StatelessWidget {
               Expanded(
                 child: AppButton(
                   label: 'Home',
-                  variant: AppButtonVariant.secondary,
+                  variant: AppButtonVariant.outline,
                   onPressed: onHome,
                 ),
               ),
@@ -99,7 +113,7 @@ class MatchResultPanel extends StatelessWidget {
           if (isGuest && onCreateAccount != null) ...[
             SizedBox(height: t.space4),
             AppSurface(
-              variant: AppSurfaceVariant.subtle,
+              variant: AppSurfaceVariant.paper,
               padding: EdgeInsets.all(t.space3),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,7 +123,7 @@ class MatchResultPanel extends StatelessWidget {
                       Icon(
                         Icons.verified_user_outlined,
                         color: t.accent,
-                        size: 22,
+                        size: 20,
                       ),
                       SizedBox(width: t.space3),
                       Expanded(
