@@ -14,6 +14,8 @@ import { GamesModule } from './modules/games/games.module';
 import { GuestsModule } from './modules/guests/guests.module';
 import { HealthModule } from './modules/health/health.module';
 import { MailModule } from './modules/mail/mail.module';
+import { MatchesModule } from './modules/matches/matches.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -38,6 +40,8 @@ import { UsersModule } from './modules/users/users.module';
     AuthModule,
     UsersModule,
     RoomsModule,
+    MatchesModule,
+    RealtimeModule,
   ],
   providers: [
     AppLoggerService,

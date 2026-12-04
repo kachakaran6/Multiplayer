@@ -10,6 +10,7 @@ import '../../features/rooms/presentation/qr_scanner_screen.dart';
 import '../../features/rooms/presentation/waiting_room_screen.dart';
 import '../../features/settings/presentation/component_gallery_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/tic_tac_toe/presentation/game_screen.dart';
 
 class AppRoutes {
   const AppRoutes._();
@@ -89,7 +90,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
       GoRoute(
         path: '${AppRoutes.gameBase}/:code',
         builder: (context, state) =>
-            WaitingRoomScreen(roomCode: state.pathParameters['code'] ?? ''),
+            GameScreen(roomCode: state.pathParameters['code'] ?? ''),
       ),
     ],
   );

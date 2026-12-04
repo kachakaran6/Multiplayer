@@ -394,4 +394,28 @@ export class InMemoryPrismaService {
       return { count };
     },
   };
+
+  move = {
+    findUnique: async ({
+      where,
+    }: {
+      where: { matchId_idempotencyKey?: { matchId: string; idempotencyKey: string } };
+    }) => {
+      if (where.matchId_idempotencyKey) {
+        const { matchId, idempotencyKey } = where.matchId_idempotencyKey;
+        return (
+          Object.values(this.moves).find(
+            (m) => m.matchId === matchId && m.idempotencyKey === idempotencyKey,
+          ) ?? null
+        );
+      }
+      return null;
+    },
+    create: async ({ data }: { data: Record<string, unknown> }) => {
+      const id = String(data.id ?? randomUUID());
+      const row = { id, createdAt: new Date(), ...data };
+      this.moves[id] = row;
+      return row;
+    },
+  };
 }
