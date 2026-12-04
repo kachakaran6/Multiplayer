@@ -137,8 +137,31 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           SizedBox(height: t.space5),
-          Text('Developer', style: t.titleStyle),
+          Text('Resources', style: t.titleStyle),
           SizedBox(height: t.space2),
+          AppSurface(
+            onTap: () => context.push(AppRoutes.onboarding),
+            child: Row(
+              children: [
+                Icon(Icons.menu_book_outlined, color: t.accent),
+                SizedBox(width: t.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Playroom guide', style: t.labelStyle),
+                      Text(
+                        'View onboarding overview & table invite rules',
+                        style: t.captionStyle,
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: t.textSecondary),
+              ],
+            ),
+          ),
+          SizedBox(height: t.space3),
           AppSurface(
             onTap: () => context.push(AppRoutes.gallery),
             child: Row(

@@ -16,6 +16,7 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | Redesign P1 Audit & Proposal | Done | [REDESIGN_P1_AUDIT_PROPOSAL.md](reports/REDESIGN_P1_AUDIT_PROPOSAL.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | None |
 | Redesign P2 Theme Tokens & Materials | Done | [REDESIGN_P2_THEME_TOKENS.md](reports/REDESIGN_P2_THEME_TOKENS.md), `flutter analyze` (0 issues), 26/26 Flutter tests + 12 goldens | None |
 | Redesign P3 Shared Components & 3D Buttons | Done | [REDESIGN_P3_COMPONENTS.md](reports/REDESIGN_P3_COMPONENTS.md), `flutter analyze` (0 issues), 27/27 Flutter tests | None |
+| Redesign P4 Auth & Onboarding | Done | [REDESIGN_P4_AUTH_ONBOARDING.md](reports/REDESIGN_P4_AUTH_ONBOARDING.md), `flutter analyze` (0 issues), 29/29 Flutter tests | None |
 
 ## Current known issues
 - `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.

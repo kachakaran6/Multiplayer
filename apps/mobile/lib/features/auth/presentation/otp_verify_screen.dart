@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../app/router/app_router.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/theme/paper_material.dart';
 import '../../../core/widgets/widgets.dart';
 import 'auth_controller.dart';
 
@@ -89,58 +90,95 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Verify code')),
-      body: ListView(
-        padding: EdgeInsets.all(t.space4),
-        children: [
-          Text('Check your inbox', style: t.headlineStyle),
-          SizedBox(height: t.space2),
-          Text(
-            'Enter the 6-digit code sent to $email.',
-            style: t.bodyStyle.copyWith(color: t.textSecondary),
-          ),
-          SizedBox(height: t.space5),
-          AppSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppOtpInput(
-                  controller: _otpController,
-                  errorText: _localError ?? auth.errorMessage,
-                  enabled: !auth.isLoading,
-                  onCompleted: (_) => _verify(),
-                ),
-                SizedBox(height: t.space4),
-                Text(
-                  _expiryRemaining > 0
-                      ? 'Code expires in ${_formatSeconds(_expiryRemaining)}'
-                      : 'Code expired. Request a new code.',
-                  textAlign: TextAlign.center,
-                  style: t.captionStyle.copyWith(
-                    color: _expiryRemaining == 0 ? t.danger : t.textSecondary,
+      body: PaperGrainOverlay(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: ListView(
+                padding: EdgeInsets.all(t.space4),
+                children: [
+                  Text(
+                    'VERIFICATION PASS',
+                    style: t.captionStyle.copyWith(
+                      color: t.accent,
+                      letterSpacing: 1.4,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                SizedBox(height: t.space4),
-                AppButton(
-                  label: 'Verify and continue',
-                  isLoading: auth.isLoading,
-                  expanded: true,
-                  size: AppButtonSize.lg,
-                  onPressed: _verify,
-                ),
-                SizedBox(height: t.space2),
-                AppButton(
-                  label: _resendCooldown > 0
-                      ? 'Resend code in ${_resendCooldown}s'
-                      : 'Resend code',
-                  variant: AppButtonVariant.tertiary,
-                  onPressed: _resendCooldown == 0 && !auth.isLoading
-                      ? _resend
-                      : null,
-                ),
-              ],
+                  SizedBox(height: t.space2),
+                  Text('Check your inbox', style: t.displayStyle),
+                  SizedBox(height: t.space2),
+                  Text(
+                    'Enter the 6-digit code sent to $email.',
+                    style: t.bodyStyle.copyWith(color: t.textSecondary),
+                  ),
+                  const EditorialRule(),
+                  AppSurface(
+                    variant: AppSurfaceVariant.raised,
+                    padding: EdgeInsets.all(t.space4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppOtpInput(
+                          controller: _otpController,
+                          errorText: _localError ?? auth.errorMessage,
+                          enabled: !auth.isLoading,
+                          onCompleted: (_) => _verify(),
+                        ),
+                        SizedBox(height: t.space4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 15,
+                              color: _expiryRemaining == 0
+                                  ? t.danger
+                                  : t.textSecondary,
+                            ),
+                            SizedBox(width: t.space1 + 2),
+                            Text(
+                              _expiryRemaining > 0
+                                  ? 'Code expires in ${_formatSeconds(_expiryRemaining)}'
+                                  : 'Code expired. Request a new code.',
+                              style: t.tabularNumericBody.copyWith(
+                                fontSize: 13,
+                                color: _expiryRemaining == 0
+                                    ? t.danger
+                                    : t.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: t.space4),
+                        AppButton(
+                          label: 'Verify and continue',
+                          isLoading: auth.isLoading,
+                          expanded: true,
+                          size: AppButtonSize.lg,
+                          trailingIcon: Icons.verified_user_outlined,
+                          onPressed: _verify,
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: t.space4),
+                  AppButton(
+                    label: _resendCooldown > 0
+                        ? 'Resend code in ${_resendCooldown}s'
+                        : 'Resend code',
+                    variant: AppButtonVariant.outline,
+                    expanded: true,
+                    onPressed: _resendCooldown == 0 && !auth.isLoading
+                        ? _resend
+                        : null,
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -5,6 +5,8 @@ import '../../features/auth/presentation/otp_verify_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/leaderboard/presentation/leaderboard_screen.dart';
+import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/rooms/presentation/qr_scanner_screen.dart';
 import '../../features/rooms/presentation/waiting_room_screen.dart';
@@ -15,6 +17,8 @@ import '../../features/tic_tac_toe/presentation/game_screen.dart';
 class AppRoutes {
   const AppRoutes._();
 
+  static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
   static const String home = '/';
   static const String rankings = '/rankings';
   static const String profile = '/profile';
@@ -61,6 +65,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,
