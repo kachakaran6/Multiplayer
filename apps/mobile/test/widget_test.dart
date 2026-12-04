@@ -111,14 +111,23 @@ void main() {
     await tester.tap(find.byTooltip('Appearance & settings'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Graphite Press'));
+    await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Dark'));
+    await tester.tap(find.text('Violet'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Graphite Press'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Graphite Press'));
     await tester.pumpAndSettle();
 
     expect(prefs.getString('playroom.visual_theme'), 'graphite_press');
     expect(prefs.getString('playroom.appearance'), 'dark');
+    expect(prefs.getString('playroom.accent_color'), 'violet');
   });
 
   testWidgets(

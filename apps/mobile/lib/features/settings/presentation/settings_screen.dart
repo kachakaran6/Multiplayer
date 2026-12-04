@@ -29,7 +29,7 @@ class SettingsScreen extends ConsumerWidget {
               padding: EdgeInsets.all(t.space4),
               children: [
                 Text(
-                  'EDITIONS & MATERIALS',
+                  'APPEARANCE & PERSONALIZATION',
                   style: t.captionStyle.copyWith(
                     color: t.accent,
                     letterSpacing: 1.4,
@@ -37,16 +37,75 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 SizedBox(height: t.space1),
-                Text('Visual theme', style: t.headlineStyle),
+                Text('Appearance', style: t.headlineStyle),
                 SizedBox(height: t.space1),
                 Text(
-                  'Select a paper stock & tactile palette across every game and screen.',
+                  'Switch instantly between Light, Dark, or your device System mode.',
+                  style: t.bodyStyle.copyWith(color: t.textSecondary),
+                ),
+                SizedBox(height: t.space3),
+                Row(
+                  children: AppAppearance.values.map((mode) {
+                    final selected = settings.appearance == mode;
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: mode == AppAppearance.values.last
+                              ? 0
+                              : t.space2,
+                        ),
+                        child: AppButton(
+                          label: mode.label,
+                          variant: selected
+                              ? AppButtonVariant.primary
+                              : AppButtonVariant.outline,
+                          size: AppButtonSize.sm,
+                          onPressed: () => notifier.setAppearance(mode),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const EditorialRule(label: 'Accent Color'),
+                Text('Accent color', style: t.titleStyle),
+                SizedBox(height: t.space1),
+                Text(
+                  'Controls buttons, active tabs, turn indicators, focus rings, and interactive states.',
+                  style: t.bodyStyle.copyWith(color: t.textSecondary),
+                ),
+                SizedBox(height: t.space3),
+                Wrap(
+                  spacing: t.space2,
+                  runSpacing: t.space2,
+                  children: AppAccentColor.values.map((accent) {
+                    final selected = settings.accentColor == accent;
+                    return _AccentSwatchChip(
+                      accent: accent,
+                      selected: selected,
+                      onTap: () => notifier.setAccentColor(accent),
+                    );
+                  }).toList(),
+                ),
+                SizedBox(height: t.space3),
+                _LiveAccentPreview(
+                  tokens: t,
+                  accentColor: settings.accentColor,
+                ),
+                const EditorialRule(label: 'Paper Stock'),
+                Text('Visual theme', style: t.titleStyle),
+                SizedBox(height: t.space1),
+                Text(
+                  'Select the stationery surface & material depth across every game and screen.',
                   style: t.bodyStyle.copyWith(color: t.textSecondary),
                 ),
                 SizedBox(height: t.space3),
                 ...AppVisualTheme.values.map((theme) {
                   final selected = settings.visualTheme == theme;
-                  final preview = ThemePalettes.resolve(theme, t.brightness);
+                  final preview = ThemePalettes.resolve(
+                    theme,
+                    t.brightness,
+                    settings.accentColor,
+                  );
                   return Padding(
                     padding: EdgeInsets.only(bottom: t.space3),
                     child: AppSurface(
@@ -80,31 +139,6 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   );
                 }),
-                const EditorialRule(label: 'Light & Dark Mode'),
-                Text('Appearance', style: t.titleStyle),
-                SizedBox(height: t.space3),
-                Row(
-                  children: AppAppearance.values.map((mode) {
-                    final selected = settings.appearance == mode;
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: mode == AppAppearance.values.last
-                              ? 0
-                              : t.space2,
-                        ),
-                        child: AppButton(
-                          label: mode.label,
-                          variant: selected
-                              ? AppButtonVariant.primary
-                              : AppButtonVariant.outline,
-                          size: AppButtonSize.sm,
-                          onPressed: () => notifier.setAppearance(mode),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
                 const EditorialRule(label: 'Tactile Feedback'),
                 Text('Feedback', style: t.titleStyle),
                 SizedBox(height: t.space3),
@@ -170,7 +204,7 @@ class SettingsScreen extends ConsumerWidget {
                           children: [
                             Text('Component Gallery', style: t.labelStyle),
                             Text(
-                              'Inspect all shared components across 6 theme/mode combos',
+                              'Inspect all shared components across modes & accents',
                               style: t.captionStyle,
                             ),
                           ],
@@ -191,6 +225,139 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AccentSwatchChip extends StatelessWidget {
+  const _AccentSwatchChip({
+    required this.accent,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppAccentColor accent;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppThemeTokens.of(context);
+    final Color checkInk = accent.swatchColor.computeLuminance() < 0.25
+        ? Colors.white
+        : const Color(0xFF181308);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: accent.label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(t.radiusSm),
+        child: AnimatedContainer(
+          duration: t.fastDuration,
+          padding: EdgeInsets.symmetric(
+            horizontal: t.space3,
+            vertical: t.space2 + 2,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? t.raisedSurface : t.paperSurface,
+            borderRadius: BorderRadius.circular(t.radiusSm),
+            border: Border.all(
+              color: selected ? t.accent : t.borderStrong,
+              width: selected ? 2.0 : t.borderWidth,
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: t.shadowAmbient,
+                      offset: const Offset(0, 2),
+                      blurRadius: 6,
+                    ),
+                  ]
+                : const [],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: accent.swatchColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: t.borderStrong, width: 1),
+                ),
+                alignment: Alignment.center,
+                child: selected
+                    ? Icon(Icons.check_rounded, size: 14, color: checkInk)
+                    : null,
+              ),
+              SizedBox(width: t.space2),
+              Text(
+                accent.label,
+                style: t.labelStyle.copyWith(
+                  color: selected ? t.textPrimary : t.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveAccentPreview extends StatelessWidget {
+  const _LiveAccentPreview({required this.tokens, required this.accentColor});
+
+  final AppThemeTokens tokens;
+  final AppAccentColor accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokens;
+    return AppSurface(
+      variant: AppSurfaceVariant.recessed,
+      padding: EdgeInsets.all(t.space3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'LIVE PREVIEW • ${accentColor.label.toUpperCase()}',
+                style: t.captionStyle.copyWith(
+                  color: t.accent,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  value: 0.72,
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(t.accent),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: t.space2),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(t.radiusPill),
+            child: LinearProgressIndicator(value: 0.65, minHeight: 5),
+          ),
+          SizedBox(height: t.space3),
+          TurnIndicator(
+            activeMark: BoardMark.x,
+            isMyTurn: true,
+            activePlayerName: 'Preview',
+          ),
+        ],
       ),
     );
   }

@@ -25,7 +25,9 @@ class PlayerAvatar extends StatelessWidget {
     final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
     final bg = accentColor ?? (isGuest ? t.recessedSurface : t.raisedSurface);
     final fg = accentColor != null
-        ? Colors.white
+        ? (accentColor!.computeLuminance() < 0.25
+              ? Colors.white
+              : const Color(0xFF141413))
         : (isGuest ? t.textSecondary : t.accent);
 
     return Container(

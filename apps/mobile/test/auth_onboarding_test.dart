@@ -89,7 +89,13 @@ void main() {
       await tester.tap(find.byTooltip('Appearance & settings'));
       await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(find.text('Playroom guide'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Playroom guide'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(find.text('Playroom guide'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Playroom guide'));
       await tester.pumpAndSettle();
 

@@ -25,6 +25,10 @@ class TurnIndicator extends StatelessWidget {
     final markText = activeMark == BoardMark.x ? 'X' : 'O';
     final reducedMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
+    final Color badgeFg = markColor.computeLuminance() < 0.25
+        ? Colors.white
+        : const Color(0xFF141413);
+
     return AnimatedContainer(
       duration: reducedMotion ? Duration.zero : t.normalDuration,
       curve: t.standardCurve,
@@ -67,7 +71,7 @@ class TurnIndicator extends StatelessWidget {
             child: Text(
               markText,
               style: t.labelStyle.copyWith(
-                color: Colors.white,
+                color: badgeFg,
                 fontWeight: FontWeight.w800,
               ),
             ),

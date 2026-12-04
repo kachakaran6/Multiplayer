@@ -5,8 +5,12 @@ import 'app_theme_tokens.dart';
 class ThemePalettes {
   const ThemePalettes._();
 
-  static AppThemeTokens resolve(AppVisualTheme theme, Brightness brightness) {
-    return switch ((theme, brightness)) {
+  static AppThemeTokens resolve(
+    AppVisualTheme theme,
+    Brightness brightness, [
+    AppAccentColor accentColor = AppAccentColor.royalBlue,
+  ]) {
+    final base = switch ((theme, brightness)) {
       (AppVisualTheme.ivoryEditorial, Brightness.light) => _ivoryLight,
       (AppVisualTheme.ivoryEditorial, Brightness.dark) => _ivoryDark,
       (AppVisualTheme.graphitePress, Brightness.light) => _graphiteLight,
@@ -14,6 +18,28 @@ class ThemePalettes {
       (AppVisualTheme.softClay, Brightness.light) => _clayLight,
       (AppVisualTheme.softClay, Brightness.dark) => _clayDark,
     };
+    final isDark = brightness == Brightness.dark;
+    final resolvedAccent = isDark
+        ? accentColor.darkAccent
+        : accentColor.lightAccent;
+    final resolvedForeground = isDark
+        ? accentColor.darkForeground
+        : accentColor.lightForeground;
+    final resolvedSecondary = isDark
+        ? accentColor.darkSecondaryAccent
+        : accentColor.lightSecondaryAccent;
+    final resolvedPlayerO = isDark
+        ? accentColor.darkComplementary
+        : accentColor.lightComplementary;
+
+    return base.copyWith(
+      accent: resolvedAccent,
+      accentForeground: resolvedForeground,
+      secondaryAccent: resolvedSecondary,
+      focus: resolvedAccent,
+      playerX: resolvedAccent,
+      playerO: resolvedPlayerO,
+    );
   }
 
   static TextStyle _editorialSerif(

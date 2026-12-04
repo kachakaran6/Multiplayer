@@ -74,6 +74,21 @@ class _ComponentGalleryScreenState
                     );
                   }).toList(),
                 ),
+                SizedBox(height: t.space2),
+                Wrap(
+                  spacing: t.space2,
+                  runSpacing: t.space2,
+                  children: AppAccentColor.values.map((accent) {
+                    return AppButton(
+                      label: accent.label,
+                      size: AppButtonSize.sm,
+                      variant: settings.accentColor == accent
+                          ? AppButtonVariant.primary
+                          : AppButtonVariant.outline,
+                      onPressed: () => notifier.setAccentColor(accent),
+                    );
+                  }).toList(),
+                ),
               ],
             ),
           ),

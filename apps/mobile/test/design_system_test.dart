@@ -1,9 +1,19 @@
+import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playroom/core/theme/app_theme_builder.dart';
 import 'package:playroom/core/theme/app_theme_models.dart';
+import 'package:playroom/core/theme/theme_palettes.dart';
 import 'package:playroom/core/widgets/widgets.dart';
+
+double _contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final lighter = math.max(la, lb);
+  final darker = math.min(la, lb);
+  return (lighter + 0.05) / (darker + 0.05);
+}
 
 void main() {
   testWidgets(
@@ -97,6 +107,34 @@ void main() {
         expect(iconTaps, 1);
         expect(find.text('PAPER SECTION'), findsOneWidget);
         expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  test(
+    'All 3 themes x 2 modes x 5 accents maintain accessible contrast >= 4.5:1',
+    () {
+      for (final theme in AppVisualTheme.values) {
+        for (final brightness in Brightness.values) {
+          for (final accent in AppAccentColor.values) {
+            final tokens = ThemePalettes.resolve(theme, brightness, accent);
+            expect(
+              _contrastRatio(tokens.accent, tokens.accentForeground),
+              greaterThanOrEqualTo(4.5),
+              reason: '${theme.id}/${brightness.name}/${accent.id} accent ink',
+            );
+            expect(
+              _contrastRatio(tokens.textPrimary, tokens.background),
+              greaterThanOrEqualTo(4.5),
+              reason: '${theme.id}/${brightness.name} bg ink',
+            );
+            expect(
+              _contrastRatio(tokens.textPrimary, tokens.paperSurface),
+              greaterThanOrEqualTo(4.5),
+              reason: '${theme.id}/${brightness.name} paper ink',
+            );
+          }
+        }
       }
     },
   );

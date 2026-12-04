@@ -72,8 +72,16 @@ class _PlayroomAppState extends ConsumerState<PlayroomApp> {
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       themeMode: settings.appearance.themeMode,
-      theme: AppThemeBuilder.build(settings.visualTheme, Brightness.light),
-      darkTheme: AppThemeBuilder.build(settings.visualTheme, Brightness.dark),
+      theme: AppThemeBuilder.build(
+        settings.visualTheme,
+        Brightness.light,
+        settings.accentColor,
+      ),
+      darkTheme: AppThemeBuilder.build(
+        settings.visualTheme,
+        Brightness.dark,
+        settings.accentColor,
+      ),
       routerConfig: _router,
     );
   }
