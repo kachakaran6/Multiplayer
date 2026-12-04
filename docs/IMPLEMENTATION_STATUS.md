@@ -12,12 +12,12 @@ Update this file after each phase. Do not pre-mark phases as complete.
 | P5 Results/reconnect polish | Done | [P5_RESULTS_LIFECYCLE_POLISH.md](reports/P5_RESULTS_LIFECYCLE_POLISH.md), 17/17 Flutter tests | Physical 2-device QA requires hardware |
 | P6 Profile/stats/history | Done | [P6_PROFILE_STATS_HISTORY.md](reports/P6_PROFILE_STATS_HISTORY.md), 20/20 API unit + 7/7 E2E, 19/19 Flutter tests | None |
 | P7 Rankings | Done | [P7_RANKINGS.md](reports/P7_RANKINGS.md), 9 API unit suites + 6 E2E suites, 20/20 Flutter tests | None |
-| P8 Release/deployment | In progress | | |
+| P8 Release/deployment | Done (local gates) | [P8_RELEASE_READINESS.md](reports/P8_RELEASE_READINESS.md), 9 API unit + 7 E2E/load suites, 26/26 Flutter tests, release APK built | Docker daemon boot, Coolify staging, real SMTP, physical device QA require external infra/hardware |
 
 ## Current known issues
 - `README_FIRST.md` references `design-system/DESIGN_SYSTEM.md`; canonical path is `docs/DESIGN_SYSTEM.md`.
-- Docker daemon is currently stopped locally; PostgreSQL 18 Windows service is installed/running on port 5433.
-- Real SMTP staging test and two-physical-device QA require operator credentials/devices.
+- Docker daemon is stopped locally; Docker Compose boot, Coolify staging deployment, real SMTP delivery, and physical 2-device QA remain external environment gates.
+- `npm audit --omit=dev` flags 4 transitive advisories under `@prisma/config` (`deepmerge-ts`/`effect`); runtime app packages (`nodemailer`, `nestjs`, `socket.io`) have 0 reported advisories.
 
 ## Decisions / ADR index
 - [2026-12-04] [ADR-001](ADR.md#adr-001-repository-layout-monorepo-with-clean-app-boundaries): Monorepo layout (`apps/mobile`, `apps/api`, `packages/contracts`, `infra/`).
